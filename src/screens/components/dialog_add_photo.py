@@ -2,7 +2,7 @@ import streamlit as st
 from PIL import Image
 
 
-@st.dialog("Capture or Upload Photo", width="large")
+@st.dialog("Capture or Upload Photo", width="small")
 def add_photos_dialog():
     st.caption("Add classroom photos to scan for attendance.")
 

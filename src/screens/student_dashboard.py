@@ -76,18 +76,20 @@ def student_screen():
 
     if auth_mode == "login":
         st.title("Student Login", text_alignment="center")
-        st.header("Log in using FaceID", text_alignment="center")
     else:
         st.title("Student Registration", text_alignment="center")
-        st.header("Register using FaceID", text_alignment="center")
 
-    _, camera_column, _ = st.columns([1, 3, 1])
-    with camera_column:
+    # Create two equal columns side-by-side
+    col_left, col_right = st.columns(2, gap="large")
+
+    # --- LEFT COLUMN: Camera ---
+    with col_left:
         with st.container(border=True):
             photo_source = st.camera_input(
                 "Position your face in the center",
                 key=f"student_camera_{auth_mode}",
             )
+
     image_array = None
 
     if photo_source is not None:
@@ -96,100 +98,125 @@ def student_screen():
         except Exception:
             st.error("Could not read the captured image. Please retake it.")
 
+    # --- LOGIN LOGIC ---
+        # --- LOGIN LOGIC ---
     if image_array is not None and auth_mode == "login":
-        with st.spinner("AI is scanning..."):
-            detected, _all_ids, num_faces = _recognise(photo_source.getvalue())
+        with col_right: 
+            with st.status("Verifying your identity...", expanded=True) as status:
+                st.write("Scanning facial features...")
+                time.sleep(0.5) # Small pause so the user sees the first step
+                
+                detected, _all_ids, num_faces = _recognise(photo_source.getvalue())
 
-        if num_faces == 0:
-            st.error("No face detected. Please try again.")
-        elif num_faces > 1:
-            st.error("Multiple faces detected. Please ensure only your face is visible.")
-        elif detected:
-            student_id = next(iter(detected))
-            student = next(
-                (s for s in get_all_students() if s["student_id"] == student_id),
-                None,
-            )
-            if student is None:
-                st.error(
-                    "That face is recognised but has no student record. "
-                    "Please contact an administrator."
-                )
-            else:
-                st.session_state.is_logged_in = True
-                st.session_state.user_id = "student"
-                st.session_state.student_data = student
-                _flash("Login successful!")
-                st.rerun()
-        else:
-            st.error("Face not recognized. Please try again or choose Register.")
+                if num_faces == 0:
+                    status.update(label="No face detected", state="error")
+                    st.error("No face detected. Please try again.")
+                elif num_faces > 1:
+                    status.update(label="Multiple faces detected", state="error")
+                    st.error("Multiple faces detected. Please ensure only your face is visible.")
+                elif detected:
+                    st.write("Matching with database...")
+                    time.sleep(0.5) # Small pause before showing success
+                    
+                    student_id = next(iter(detected))
+                    student = next(
+                        (s for s in get_all_students() if s["student_id"] == student_id),
+                        None,
+                    )
+                    if student is None:
+                        status.update(label="Verification failed", state="error")
+                        st.error("That face is recognised but has no student record.")
+                    else:
+                        # 1. Show success
+                        status.update(label="Login successful! Redirecting...", state="complete")
+                        st.success(f"Welcome back, {student.get('name', 'Student')}!")
+                        
+                        # 2. Save state
+                        st.session_state.is_logged_in = True
+                        st.session_state.user_id = "student"
+                        st.session_state.student_data = student
+                        _flash("Login successful!")
+                        
+                        # 3. Pause for 1 second so they can read it, THEN rerun
+                        time.sleep(1.0) 
+                        st.rerun()
+                else:
+                    status.update(label="Face not recognized", state="error")
+                    st.error("Face not recognized. Please try again or choose Register.")
+        return # Stop here if in login mode
 
+    # --- REGISTRATION LOGIC ---
     if image_array is None or auth_mode != "register":
         return
 
-    _, registration_column, _ = st.columns([1, 3, 1])
-    with registration_column:
+    # --- RIGHT COLUMN: Registration Form ---
+    with col_right:
         with st.container(border=True):
             st.subheader("Complete your registration")
-            new_name = st.text_input("Enter your Name")
 
-            st.subheader("Optional: voice registration")
-            st.info(
-                "Voice registration is optional. You can skip this step if you "
-                "prefer not to register your voice."
-            )
+            # Using st.form prevents the camera from resetting when you type your name
+            with st.form("registration_form"):
+                new_name = st.text_input("Enter your Name")
 
-            audio_data = None
-            try:
-                audio_data = st.audio_input("Record your voice (optional)")
-            except Exception:
-                st.warning(
-                    "Audio input is not supported in this environment. "
-                    "Please skip voice registration."
+                st.subheader("Optional: voice registration")
+                st.info(
+                    "Voice registration is optional. You can skip this step if you "
+                    "prefer not to register your voice."
                 )
 
-            if st.button("Create Account", type="primary", width="stretch"):
-                if not new_name or not new_name.strip():
-                    st.error("Please enter a valid name and try again.")
-                    return
-
-                with st.spinner("Creating your account..."):
-                    encodings = src.screens.pipeline.face_pipeline.get_face_encodings(image_array)
-                    if not encodings:
-                        st.error(
-                            "Couldn't extract a face encoding from that photo. "
-                            "Please retake it and try again."
-                        )
-                        return
-
-                    voice_embedding = None
-                    if audio_data is not None:
-                        try:
-                            voice_embedding = get_voice_embedding(audio_data.getvalue())
-                        except Exception:
-                            st.warning(
-                                "Voice could not be processed — "
-                                "continuing with face-only registration."
-                            )
-
-                    response_data = create_student(
-                        new_name.strip(),
-                        face_embedding=encodings[0].tolist(),
-                        voice_embedding=voice_embedding,
+                audio_data = None
+                try:
+                    audio_data = st.audio_input("Record your voice (optional)")
+                except Exception:
+                    st.warning(
+                        "Audio input is not supported in this environment. "
+                        "Please skip voice registration."
                     )
 
-                    if not response_data:
-                        st.error("Registration failed. Please try again.")
-                        return
+                submit_btn = st.form_submit_button("Create Account", type="primary", use_container_width=True)
 
-                    src.screens.pipeline.face_pipeline.train_classifier()
+                if submit_btn:
+                    if not new_name or not new_name.strip():
+                        st.error("Please enter a valid name and try again.")
+                        st.stop() # Use st.stop() inside a form
 
-                    st.session_state.is_logged_in = True
-                    st.session_state.user_id = "student"
-                    st.session_state.student_data = response_data
-                    st.session_state.pop("student_auth_mode", None)
-                    _flash(f"Welcome, {new_name.strip()}!")
-                    st.rerun()
+                    with st.spinner("Creating your account..."):
+                        encodings = src.screens.pipeline.face_pipeline.get_face_encodings(image_array)
+                        if not encodings:
+                            st.error(
+                                "Couldn't extract a face encoding from that photo. "
+                                "Please retake it and try again."
+                            )
+                            st.stop()
+
+                        voice_embedding = None
+                        if audio_data is not None:
+                            try:
+                                voice_embedding = get_voice_embedding(audio_data.getvalue())
+                            except Exception:
+                                st.warning(
+                                    "Voice could not be processed — "
+                                    "continuing with face-only registration."
+                                )
+
+                        response_data = create_student(
+                            new_name.strip(),
+                            face_embedding=encodings[0].tolist(),
+                            voice_embedding=voice_embedding,
+                        )
+
+                        if not response_data:
+                            st.error("Registration failed. Please try again.")
+                            st.stop()
+
+                        src.screens.pipeline.face_pipeline.train_classifier()
+
+                        st.session_state.is_logged_in = True
+                        st.session_state.user_id = "student"
+                        st.session_state.student_data = response_data
+                        st.session_state.pop("student_auth_mode", None)
+                        _flash(f"Welcome, {new_name.strip()}!")
+                        st.rerun()
 
 
 def student_dashboard():
@@ -198,7 +225,7 @@ def student_dashboard():
     student_id = student_data['student_id']
     student_name = student_data.get("name", "Student")
 
-    st.title("Student Dashboard")
+    st.title("Student Dashboard", text_alignment="center")
 
     c1, c2 = st.columns([3, 1], vertical_alignment="center")
     with c1:
