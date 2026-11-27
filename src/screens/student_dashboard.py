@@ -39,6 +39,7 @@ def student_screen():
 
     auth_mode = st.session_state.get("student_auth_mode")
     if auth_mode is None:
+        dashboard_navigation()
         st.title("Student Portal", text_alignment="center")
         st.caption("Choose an option to continue.", text_alignment="center")
         _, login_col, register_col, _ = st.columns([1, 2, 2, 1], gap="large")
