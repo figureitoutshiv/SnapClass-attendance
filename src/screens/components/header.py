@@ -5,4 +5,4 @@ def header_home():
 
 def header_dashboard():
     with st.container(horizontal=True, horizontal_alignment="center"):
-        st.subheader("SnapClass")
+        st.subheader("SnapAttendance")
