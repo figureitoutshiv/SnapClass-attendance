@@ -6,10 +6,14 @@ import time
 @st.dialog("Enroll in Subject")
 
 def enroll_dialog():
-    st.write('Enter the subject code provided by your teacher to enroll')
-    join_code = st.text_input('Subject Code', placeholder='Eg. CS101').strip()
+    st.subheader("Join a class")
+    st.caption("Enter the subject code provided by your teacher.")
+    join_code = st.text_input(
+        "Subject code",
+        placeholder="e.g. CS101",
+    ).strip()
 
-    if st.button('Enroll now', type='primary', width='stretch'):
+    if st.button("Enroll now", type="primary", width="stretch"):
         if join_code:
             subject = get_subject_by_code(join_code)
             if subject:

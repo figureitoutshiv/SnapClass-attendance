@@ -29,9 +29,10 @@ def auto_enroll_dialog(join_code):
             st.rerun()
         return
 
-    st.markdown(
-        f"You are about to enroll in the subject: **{subject['name']}**?"
-    )
+    with st.container(border=True):
+        st.caption("You are about to enroll in this subject.")
+        st.subheader(subject["name"])
+        st.caption(f"Subject code: {subject['subject_code']}")
 
     col1, col2 = st.columns(2)
     with col1:

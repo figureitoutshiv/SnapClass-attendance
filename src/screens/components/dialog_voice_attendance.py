@@ -9,13 +9,16 @@ import pandas as pd
 @st.dialog('Voice Attendance')
 
 def voice_attendance_dialog(selected_subject_id):
-    st.write("Record Audio.")
+    st.caption("Record classroom audio to identify enrolled students.")
+    with st.container(border=True):
+        audio_data = st.audio_input("Record classroom audio")
 
-    audio_data = None
-
-    audio_data = st.audio_input("Record classroom audio")
-
-    if st.button('Analyze Audio', width="stretch", type="primary"):
+    if st.button(
+        "Analyze audio",
+        width="stretch",
+        type="primary",
+        icon=":material/graphic_eq:",
+    ):
         with st.spinner('Processing Audio data'):
             if audio_data is None:
                 st.warning("Record audio before analyzing attendance.")

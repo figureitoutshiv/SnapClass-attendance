@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 
 import streamlit as st
@@ -60,6 +62,21 @@ def teacher_login(username, password):
 def get_all_students():
     response = supabase.table("students").select("*").execute()
     return response.data
+
+
+def get_students_signature():
+    response = (
+        supabase.table("students")
+        .select("student_id, updated_at")
+        .execute()
+    )
+    students = sorted(
+        (row["student_id"], row["updated_at"])
+        for row in response.data
+    )
+    serialized_students = json.dumps(students, separators=(",", ":"))
+    return hashlib.sha256(serialized_students.encode("utf-8")).hexdigest()
+
 
 def create_student(name, face_embedding=None, voice_embedding=None):
     data = {

@@ -41,18 +41,21 @@ def teacher_dashboard():
         teacher_logged_in_view()
         return
 
-    st.title("Teacher Dashboard")
+    st.title("Teacher Dashboard", text_alignment="center")
 
-    if st.session_state["teacher_login_type"] == "login":
-        teacher_screen_login()
-    else:
-        teacher_screen_register()
+    _, form_column, _ = st.columns([1, 2, 1])
+    with form_column.container(border=True):
+        if st.session_state["teacher_login_type"] == "login":
+            teacher_screen_login()
+        else:
+            teacher_screen_register()
+
 
 
 def teacher_logged_in_view():
     teacher_data = st.session_state["teacher_data"]
 
-    head1, head2 = st.columns([4, 1])
+    head1, head2 = st.columns([4, 1], vertical_alignment="center")
 
     with head1:
         st.header(f"Welcome, {teacher_data['name']}")
@@ -67,50 +70,35 @@ def teacher_logged_in_view():
             st.session_state.pop("current_teacher_tab", None)
             st.rerun()
 
-    st.session_state.setdefault("current_teacher_tab", "take_attendance")
+    tab_labels = {
+        "take_attendance": ":material/face_retouching_natural: Take Attendance",
+        "manage_subjects": ":material/library_books: Manage Subjects",
+        "attendance_records": ":material/assignment: Attendance Records",
+    }
+    selected_tab = st.session_state.get("current_teacher_tab", "take_attendance")
+    if selected_tab in tab_labels:
+        selected_tab = tab_labels[selected_tab]
+    elif selected_tab not in tab_labels.values():
+        selected_tab = tab_labels["take_attendance"]
+    st.session_state["current_teacher_tab"] = selected_tab
 
-    st.divider()
-    tabs = [
-        ("take_attendance", "Take Attendance", ":material/ar_on_you:"),
-        ("manage_subjects", "Manage Subjects", ":material/book_ribbon:"),
-        ("attendance_records", "Attendance Records", ":material/cards_stack:"),
-    ]
+    attendance_tab, subjects_tab, records_tab = st.tabs(
+        list(tab_labels.values()),
+        key="current_teacher_tab",
+        on_change="rerun",
+    )
 
-    # Navigation buttons
-    cols = st.columns(len(tabs))
+    if attendance_tab.open:
+        with attendance_tab:
+            teacher_tab_take_attendance()
 
-    for col, (key, label, icon) in zip(cols, tabs):
-        with col:
-            btn_type = (
-                "primary"
-                if st.session_state.current_teacher_tab == key
-                else "primary"
-            )
+    if subjects_tab.open:
+        with subjects_tab:
+            teacher_tab_manage_subjects()
 
-            if st.button(
-                label,
-                icon=icon,
-                type=btn_type,
-                width="stretch",
-                key=f"tab_{key}"
-            ):
-                st.session_state.current_teacher_tab = key
-                st.rerun()
-
-    # Divider below navigation buttons
-    st.divider()
-
-    # Display selected tab content BELOW navigation
-    current = st.session_state.current_teacher_tab
-
-    if current == "take_attendance":
-        teacher_tab_take_attendance()
-
-    elif current == "manage_subjects":
-        teacher_tab_manage_subjects()
-
-    elif current == "attendance_records":
-        teacher_tab_attendance_records()
+    if records_tab.open:
+        with records_tab:
+            teacher_tab_attendance_records()
 
 
 def teacher_tab_take_attendance():
@@ -139,20 +127,22 @@ def teacher_tab_take_attendance():
 
     selected_subject_id = subject_options[selected_subject_label]
 
-    st.divider()
-
     photos = st.session_state.attendance_image
-    if photos:
-        st.subheader(f"Photos added ({len(photos)})")
-        photo_columns = st.columns(3)
-        for index, photo in enumerate(photos):
-            with photo_columns[index % len(photo_columns)]:
-                st.image(
-                    photo,
-                    caption=f"Photo {index + 1}",
-                    alt=f"Classroom photo {index + 1}",
-                    width="stretch",
-                )
+    with st.container(border=True):
+        if photos:
+            st.subheader(f"Photos added ({len(photos)})")
+            photo_columns = st.columns(3)
+            for index, photo in enumerate(photos):
+                with photo_columns[index % len(photo_columns)]:
+                    st.image(
+                        photo,
+                        caption=f"Photo {index + 1}",
+                        alt=f"Classroom photo {index + 1}",
+                        width="stretch",
+                    )
+        else:
+            st.info("Add classroom photos to analyze attendance.")
+
     has_photos = bool(st.session_state.attendance_image)
     c1, c2, c3 = st.columns(3)
 
@@ -219,46 +209,49 @@ def teacher_tab_take_attendance():
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data["teacher_id"]
 
-    col1, col2 = st.columns([4, 3])
-
+    col1, col2 = st.columns([4, 3], vertical_alignment="center")
     with col1:
-        st.write("Subjects tab Selected.")
-
+        st.subheader("Your subjects")
     with col2:
         if st.button(
             "Create New Subject",
             width="stretch",
-            key="create_new_subject"
+            key="create_new_subject",
+            icon=":material/add:",
         ):
             create_subject_dialog(teacher_id)
 
-    #LIST all subjects
     subjects = get_teacher_subjects(teacher_id)
     if subjects:
-        for sub in subjects:
-            stats = [
-                ("👥", "Students", sub['total_students']),
-                ("🕰️", "Classes", sub['total_classes'])
-            ]
+        subject_columns = st.columns(2)
+        for index, sub in enumerate(subjects):
+            with subject_columns[index % 2]:
+                stats = [
+                    (":material/groups:", "Students", sub['total_students']),
+                    (":material/schedule:", "Classes", sub['total_classes'])
+                ]
 
-            def share_btn():
-                if st.button(
-                    f"Share Code: {sub['name']}",
-                    key=f"share_{sub['subject_code']}",
-                    icon=":material/share:"
-                ):
-                    share_subject_dialog(sub['name'], sub['subject_code'])
-                st.space()
+                def share_btn(subject=sub):
+                    if st.button(
+                        f"Share Code: {subject['name']}",
+                        key=f"share_{subject['subject_code']}",
+                        icon=":material/share:",
+                        width="stretch",
+                    ):
+                        share_subject_dialog(
+                            subject['name'],
+                            subject['subject_code'],
+                        )
 
-            subject_card(
-                name=sub['name'],
-                code=sub['subject_code'],
-                section=sub['section'],
-                stats=stats,
-                footer_callback=share_btn
-            )
+                subject_card(
+                    name=sub['name'],
+                    code=sub['subject_code'],
+                    section=sub['section'],
+                    stats=stats,
+                    footer_callback=share_btn,
+                )
     else:
-        st.info("No Subjects found. Create a new subject to get started.")
+        st.info("No subjects found. Create a new subject to get started.")
 
 
 def teacher_tab_attendance_records():
@@ -274,73 +267,90 @@ def teacher_tab_attendance_records():
     data = []
     for r in records:
         ts = r.get("timestamp")
-
+        time_value = (
+            datetime.strptime(
+                ts,
+                "%Y-%m-%dT%H:%M:%S.%f"
+                if "." in ts
+                else "%Y-%m-%dT%H:%M:%S",
+            ).strftime("%Y-%m-%d %H:%M:%S")
+            if ts
+            else "N/A"
+        )
         data.append({
-            "ts_group": ts.split("."),
-            "Time": datetime.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f").strftime("%Y-%m-%d %H:%M:%S") if ts else "N/A",
+            "ts_group": ts.split(".", 1)[0] if ts else "N/A",
+            "Time": time_value,
             "Subject": r['subjects']['name'],
             "Subject Code": r['subjects']['subject_code'],
             "is_present": bool(r.get('is_present', False))
         })
 
-        df = pd.DataFrame(data)
+    df = pd.DataFrame(data)
 
-        summary = (
-            df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code'])
-            .agg(
-                Present=('is_present', 'sum'),
-                Total=('is_present', 'count')
-            ).reset_index()
-        )
+    summary = (
+        df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code'])
+        .agg(
+            Present=('is_present', 'sum'),
+            Total=('is_present', 'count')
+        ).reset_index()
+    )
 
-        summary['Attendance stats'] = (
-            "✓" + summary['Present_Count'].astype(str)+"/"
-            + summary['Total_Count'].astype(str) + 'Students'
-        )
+    summary['Attendance stats'] = (
+        "✓ " + summary['Present'].astype(str) + "/"
+        + summary['Total'].astype(str) + " students"
+    )
 
-        display_df = (summary.sort_values(by='ts_group', ascending=False)
-                      [['Time', 'Subject', 'Subject Code', 'Attendance stats']]
-                      )
+    display_df = (
+        summary.sort_values(by='ts_group', ascending=False)
+        [['Time', 'Subject', 'Subject Code', 'Attendance stats']]
+    )
 
-        st.dataframe(display_df, hide_index=True, width="stretch")
+    st.dataframe(display_df, hide_index=True, width="stretch")
 
 
 
 def teacher_screen_login():
-    teacher_username = st.text_input(
-        "Username", placeholder="Enter your username", key="login_username"
-    )
-    teacher_password = st.text_input(
-        "Password", placeholder="Enter your password",
-        type="password", key="login_password",
-    )
+    st.subheader("Welcome back", text_alignment="center")
+    with st.form("teacher_login_form", border=False):
+        teacher_username = st.text_input(
+            "Username", placeholder="Enter your username", key="login_username"
+        )
+        teacher_password = st.text_input(
+            "Password",
+            placeholder="Enter your password",
+            type="password",
+            key="login_password",
+        )
+        login_submitted = st.form_submit_button(
+            "Login",
+            icon=":material/passkey:",
+            type="primary",
+            key="teacher_login",
+            width="stretch",
+        )
 
-    st.divider()
-
-    btnc1, btnc2 = st.columns(2)
-
-    with btnc1:
-        if st.button("Login", icon=":material/passkey:", type="primary",
-                     key="teacher_login", width="stretch"):
-            if not teacher_username or not teacher_password:
-                st.warning("Please enter your username and password.")
+    if login_submitted:
+        if not teacher_username or not teacher_password:
+            st.warning("Please enter your username and password.")
+        else:
+            teacher_data = teacher_login(teacher_username, teacher_password)
+            if teacher_data:
+                teacher_data.pop("password", None)
+                st.session_state["teacher_data"] = teacher_data
+                st.toast("Welcome back!", icon="✅")
+                time.sleep(1)
+                st.rerun()
             else:
-                teacher_data = teacher_login(teacher_username, teacher_password)
-                if teacher_data:
-                    teacher_data.pop("password", None)
-                    st.session_state["teacher_data"] = teacher_data
-                    st.toast("Welcome back!", icon="✅")
-                    time.sleep(1)
-                    st.rerun()
-                else:
-                    st.error("Invalid username or password.")
+                st.error("Invalid username or password.")
 
-    with btnc2:
-        if st.button("Register Instead", icon=":material/person_add:",
-                     type="primary", key="teacher_register_switch",
-                     width="stretch"):
-            st.session_state["teacher_login_type"] = "register"
-            st.rerun()
+    if st.button(
+        "Register Instead",
+        icon=":material/person_add:",
+        key="teacher_register_switch",
+        width="stretch",
+    ):
+        st.session_state["teacher_login_type"] = "register"
+        st.rerun()
 
 
 def register_teacher(username, name, email, password, confirm):
@@ -354,65 +364,72 @@ def register_teacher(username, name, email, password, confirm):
         return False, "Username already taken. Try a different one."
 
     try:
-        # Make sure create_teacher(username, password, name, email) accepts email
-        create_teacher(username, password, name, email)
+        create_teacher(username, password, name)
         return True, "Successfully created! Login now."
     except Exception:
         return False, "Registration failed. Please try again."
 
 
 def teacher_screen_register():
-    teacher_username = st.text_input(
-        "Username",
-        placeholder="Enter your username",
-        key="register_username",
-    )
+    st.subheader("Create a teacher account", text_alignment="center")
+    with st.form("teacher_register_form", border=False):
+        teacher_username = st.text_input(
+            "Username",
+            placeholder="Enter your username",
+            key="register_username",
+        )
+        teacher_name = st.text_input(
+            "Full Name",
+            placeholder="Enter your full name",
+            key="register_name",
+        )
+        teacher_email = st.text_input(
+            "Email",
+            placeholder="Enter your email address",
+            key="register_email",
+        )
+        teacher_password = st.text_input(
+            "Password",
+            placeholder="Create a password",
+            type="password",
+            key="register_password",
+        )
+        teacher_confirm_password = st.text_input(
+            "Confirm Password",
+            placeholder="Re-enter your password",
+            type="password",
+            key="register_confirm_password",
+        )
+        register_submitted = st.form_submit_button(
+            "Register",
+            icon=":material/person_add:",
+            type="primary",
+            key="teacher_register_submit",
+            width="stretch",
+        )
 
-    teacher_name = st.text_input(
-        "Full Name",
-        placeholder="Enter your full name",
-        key="register_name",
-    )
+    if register_submitted:
+        success, message = register_teacher(
+            teacher_username,
+            teacher_name,
+            teacher_email,
+            teacher_password,
+            teacher_confirm_password,
+        )
 
-    teacher_email = st.text_input(
-        "Email", placeholder="Enter your email address", key="register_email"
-    )
-
-    teacher_password = st.text_input(
-        "Password", placeholder="Create a password",
-        type="password", key="register_password",
-    )
-
-    teacher_confirm_password = st.text_input(
-        "Confirm Password", placeholder="Re-enter your password",
-        type="password", key="register_confirm_password",
-    )
-
-    st.divider()
-
-    btnc1, btnc2 = st.columns(2)
-
-    with btnc1:
-        if st.button("Login Instead", icon=":material/login:", type="primary",
-                     key="register_login_button", width="stretch"):
+        if success:
+            st.toast(message, icon="✅")
+            time.sleep(1)
             st.session_state["teacher_login_type"] = "login"
             st.rerun()
+        else:
+            st.error(message)
 
-    with btnc2:
-        if st.button("Register", icon=":material/person_add:", type="primary",
-                     key="teacher_register_submit", width="stretch"):
-            success, message = register_teacher(
-                teacher_username,
-                teacher_name,
-                teacher_email,
-                teacher_password,
-                teacher_confirm_password,
-            )
-
-            if success:
-                st.toast(message, icon="✅")
-                time.sleep(1)
-                st.session_state["teacher_login_type"] = "login"
-                st.rerun()
-            else:
-                st.error(message)
+    if st.button(
+        "Login Instead",
+        icon=":material/login:",
+        key="register_login_button",
+        width="stretch",
+    ):
+        st.session_state["teacher_login_type"] = "login"
+        st.rerun()

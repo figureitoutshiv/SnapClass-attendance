@@ -1,14 +1,21 @@
 import streamlit as st
-def subject_card(name, section, code, stats=None, footer_callback=None):
-    html = f"""
-    <div style="background-color: #f0f2f6; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-        <h3>{name}</h3>
-        <p><strong>Code:</strong> {code}</p>
-        <p><strong>Section:</strong> {section}</p>
-        {''.join(f'<p><strong>{icon} {label}:</strong> {value}</p>' for icon, label, value in stats) if stats else ''}
-    </div>
-    """
-    st.markdown(html, unsafe_allow_html=True)
 
-    if footer_callback:
-        footer_callback()
+
+def subject_card(name, section=None, code=None, stats=None, footer_callback=None):
+    with st.container(border=True):
+        st.subheader(name)
+        details = []
+        if code is not None:
+            details.append(f"Code: {code}")
+        if section is not None:
+            details.append(f"Section: {section}")
+        if details:
+            st.caption(" · ".join(details))
+
+        if stats:
+            stat_columns = st.columns(len(stats))
+            for column, (icon, label, value) in zip(stat_columns, stats):
+                column.metric(f"{icon} {label}", value)
+
+        if footer_callback is not None:
+            footer_callback()

@@ -4,7 +4,7 @@ import face_recognition_models
 from sklearn.svm import SVC
 import streamlit as st
 
-from src.screens.database.db import get_all_students
+from src.screens.database.db import get_all_students, get_students_signature
 
 
 @st.cache_resource
@@ -35,7 +35,8 @@ def get_face_encodings(image_np):
         encoding.append(np.array(face_descriptor))
     return encoding
 
-def get_trained_model():
+@st.cache_resource
+def get_trained_model(signature):
     X = []
     y = []
 
@@ -53,7 +54,12 @@ def get_trained_model():
     if len(X)==0:
         return 0
 
-    clf = SVC(kernel='linear', probability=True, class_weight='balanced')
+    clf = SVC(
+        kernel='linear',
+        probability=True,
+        class_weight='balanced',
+        random_state=42,
+    )
 
     try:
         clf.fit(X,y)
@@ -63,15 +69,16 @@ def get_trained_model():
     return{'clf': clf, 'X':X, "y":y}
 
 def train_classifier():
-    st.cache_resource.clear()
-    model_data = get_trained_model()
+    signature = get_students_signature()
+    model_data = get_trained_model(signature)
     return bool(model_data)
 
 def predict_attendance(class_image_np):
     encodings = get_face_encodings(class_image_np)
     detected_student = {}
 
-    model_data = get_trained_model()
+    signature = get_students_signature()
+    model_data = get_trained_model(signature)
 
     if not model_data:
         return detected_student, [], len(encodings)

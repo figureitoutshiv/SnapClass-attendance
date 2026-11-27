@@ -5,6 +5,7 @@ import io
 import time
 from .components.dialog_enroll import enroll_dialog
 from src.screens.components.navigation import dashboard_navigation
+from src.screens.components.subject_card import subject_card
 import src.screens.pipeline.face_pipeline
 from  src.screens.pipeline.voice_pipeline import get_voice_embedding
 from  src.screens.database.db import get_all_students, create_student
@@ -39,19 +40,37 @@ def student_screen():
     auth_mode = st.session_state.get("student_auth_mode")
     if auth_mode is None:
         st.title("Student Portal", text_alignment="center")
-        st.subheader("Choose an option to continue", text_alignment="center")
-        login_col, register_col = st.columns(2)
+        st.caption("Choose an option to continue.", text_alignment="center")
+        _, login_col, register_col, _ = st.columns([1, 2, 2, 1], gap="large")
         with login_col:
-            if st.button("Student Login", type="primary", width="stretch"):
-                st.session_state["student_auth_mode"] = "login"
-                st.rerun()
+            with st.container(border=True, height="stretch"):
+                st.subheader("Log in", text_alignment="center")
+                st.caption("Use your face to securely access your classes.")
+                st.space("stretch")
+                if st.button(
+                    "Student Login",
+                    type="primary",
+                    width="stretch",
+                ):
+                    st.session_state["student_auth_mode"] = "login"
+                    st.rerun()
         with register_col:
-            if st.button("Register", type="primary", width="stretch"):
-                st.session_state["student_auth_mode"] = "register"
-                st.rerun()
+            with st.container(border=True, height="stretch"):
+                st.subheader("Register", text_alignment="center")
+                st.caption("Register your face to get started.")
+                st.space("stretch")
+                if st.button(
+                    "Register",
+                    type="primary",
+                    width="stretch",
+                ):
+                    st.session_state["student_auth_mode"] = "register"
+                    st.rerun()
         return
 
-    if st.button("Back"):
+    with st.container(horizontal_alignment="right"):
+        back_clicked = st.button("Back", icon=":material/arrow_back:")
+    if back_clicked:
         st.session_state.pop("student_auth_mode", None)
         st.rerun()
 
@@ -62,10 +81,13 @@ def student_screen():
         st.title("Student Registration", text_alignment="center")
         st.header("Register using FaceID", text_alignment="center")
 
-    photo_source = st.camera_input(
-        "Position your face in the center",
-        key=f"student_camera_{auth_mode}",
-    )
+    _, camera_column, _ = st.columns([1, 3, 1])
+    with camera_column:
+        with st.container(border=True):
+            photo_source = st.camera_input(
+                "Position your face in the center",
+                key=f"student_camera_{auth_mode}",
+            )
     image_array = None
 
     if photo_source is not None:
@@ -105,77 +127,69 @@ def student_screen():
     if image_array is None or auth_mode != "register":
         return
 
-    st.subheader("Complete your registration")
-    new_name = st.text_input("Enter your Name")
+    _, registration_column, _ = st.columns([1, 3, 1])
+    with registration_column:
+        with st.container(border=True):
+            st.subheader("Complete your registration")
+            new_name = st.text_input("Enter your Name")
 
-    st.subheader("Optional: voice registration")
-    st.info(
-        "Voice registration is optional. You can skip this step if you "
-        "prefer not to register your voice."
-    )
-
-    audio_data = None
-    try:
-        audio_data = st.audio_input("Record your voice (optional)")
-    except Exception:
-        st.warning(
-            "Audio input is not supported in this environment. "
-            "Please skip voice registration."
-        )
-
-    if st.button("Create Account", type="primary"):
-        if not new_name or not new_name.strip():
-            st.error("Please enter a valid name and try again.")
-            return
-
-        with st.spinner("Creating your account..."):
-            encodings = src.screens.pipeline.face_pipeline.get_face_encodings(image_array)
-            if not encodings:
-                st.error(
-                    "Couldn't extract a face encoding from that photo. "
-                    "Please retake it and try again."
-                )
-                return
-
-            voice_embedding = None
-            if audio_data is not None:
-                try:
-                    voice_embedding = get_voice_embedding(audio_data.getvalue())
-                except Exception:
-                    st.warning(
-                        "Voice could not be processed — "
-                        "continuing with face-only registration."
-                    )
-
-            response_data = create_student(
-                new_name.strip(),
-                face_embedding=encodings[0].tolist(),
-                voice_embedding=voice_embedding,
+            st.subheader("Optional: voice registration")
+            st.info(
+                "Voice registration is optional. You can skip this step if you "
+                "prefer not to register your voice."
             )
 
-            if not response_data:
-                st.error("Registration failed. Please try again.")
-                return
+            audio_data = None
+            try:
+                audio_data = st.audio_input("Record your voice (optional)")
+            except Exception:
+                st.warning(
+                    "Audio input is not supported in this environment. "
+                    "Please skip voice registration."
+                )
 
-            src.screens.pipeline.face_pipeline.train_classifier()
+            if st.button("Create Account", type="primary", width="stretch"):
+                if not new_name or not new_name.strip():
+                    st.error("Please enter a valid name and try again.")
+                    return
 
-            st.session_state.is_logged_in = True
-            st.session_state.user_id = "student"
-            st.session_state.student_data = response_data
-            st.session_state.pop("student_auth_mode", None)
-            _flash(f"Welcome, {new_name.strip()}!")
-            st.rerun()
+                with st.spinner("Creating your account..."):
+                    encodings = src.screens.pipeline.face_pipeline.get_face_encodings(image_array)
+                    if not encodings:
+                        st.error(
+                            "Couldn't extract a face encoding from that photo. "
+                            "Please retake it and try again."
+                        )
+                        return
 
+                    voice_embedding = None
+                    if audio_data is not None:
+                        try:
+                            voice_embedding = get_voice_embedding(audio_data.getvalue())
+                        except Exception:
+                            st.warning(
+                                "Voice could not be processed — "
+                                "continuing with face-only registration."
+                            )
 
-def subject_card(name, code, section, stats, footer_callback=None):
-    with st.container(border=True):
-        st.subheader(name)
-        st.caption(f"{code} · Section {section}")
-        stat_cols = st.columns(len(stats))
-        for col, (icon, label, value) in zip(stat_cols, stats):
-            col.metric(f"{icon} {label}", value)
-        if footer_callback is not None:
-            footer_callback()
+                    response_data = create_student(
+                        new_name.strip(),
+                        face_embedding=encodings[0].tolist(),
+                        voice_embedding=voice_embedding,
+                    )
+
+                    if not response_data:
+                        st.error("Registration failed. Please try again.")
+                        return
+
+                    src.screens.pipeline.face_pipeline.train_classifier()
+
+                    st.session_state.is_logged_in = True
+                    st.session_state.user_id = "student"
+                    st.session_state.student_data = response_data
+                    st.session_state.pop("student_auth_mode", None)
+                    _flash(f"Welcome, {new_name.strip()}!")
+                    st.rerun()
 
 
 def student_dashboard():
@@ -184,7 +198,7 @@ def student_dashboard():
     student_id = student_data['student_id']
     student_name = student_data.get("name", "Student")
 
-    st.header("Student Dashboard", text_alignment="center")
+    st.title("Student Dashboard")
 
     c1, c2 = st.columns([3, 1], vertical_alignment="center")
     with c1:
@@ -197,16 +211,12 @@ def student_dashboard():
             st.session_state.pop("student_auth_mode", None)
             st.rerun()
 
-        st.divider()
-
     c1, c2 = st.columns(2)
     with c1:
-        st.text('Your Enrolled Subjects', width='stretch')
+        st.subheader("Your Enrolled Subjects")
     with c2:
         if st.button('Enroll in Subject', type='primary', width='stretch'):
             enroll_dialog()
-
-    st.divider()
 
     with st.spinner('Loading your enrolled subjects...'):
         subjects = get_students_subjects(student_id)

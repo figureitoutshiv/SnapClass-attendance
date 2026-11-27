@@ -17,48 +17,43 @@ def home_dashboard():
 
     header_home()
 
-    # Center the two login sections
-    left, col1, col2, right = st.columns([0.5, 2, 2, 0.5], gap="medium")
+    _, teacher_col, student_col, _ = st.columns(
+        [0.7, 2, 2, 0.7],
+        gap="large",
+    )
 
-    with col1:
-        st.markdown(
-            "<h2 style='text-align:center;'>I am a Teacher</h2>",
-            unsafe_allow_html=True,
-        )
+    with teacher_col:
+        with st.container(border=True, height="stretch", key="teacher_login_card"):
+            st.subheader("I am a Teacher", text_alignment="center")
+            with st.container(horizontal_alignment="center"):
+                st.image(
+                    "https://i.ibb.co/CsmQQV6X/mascot-prof.png",
+                    width=128,
+                    alt="Teacher mascot",
+                )
+            st.caption(
+                "Take attendance and manage your classes.",
+                text_alignment="center",
+            )
+            st.space("stretch")
+            if st.button("Teacher Login", width="stretch", type="primary"):
+                st.session_state["login_type"] = "teacher"
+                st.rerun()
 
-        # Center the image within a fixed-height area
-        st.markdown(
-            """
-            <div style="height:110px; display:flex;
-                        justify-content:center; align-items:center;">
-                <img src="https://i.ibb.co/CsmQQV6X/mascot-prof.png"
-                     style="width:120px; height:100px; object-fit:contain;">
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if st.button("Teacher Login", use_container_width=True, type="secondary"):
-            st.session_state["login_type"] = "teacher"
-            st.rerun()
-
-    with col2:
-        st.markdown(
-            "<h2 style='text-align:center;'>I am a Student</h2>",
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            """
-            <div style="height:110px; display:flex;
-                        justify-content:center; align-items:center;">
-                <img src="https://i.ibb.co/844D9Lrt/mascot-student.png"
-                     style="width:120px; height:100px; object-fit:contain;">
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if st.button("Student Login", use_container_width=True, type="secondary"):
-            st.session_state["login_type"] = "student"
-            st.rerun()
+    with student_col:
+        with st.container(border=True, height="stretch", key="student_login_card"):
+            st.subheader("I am a Student", text_alignment="center")
+            with st.container(horizontal_alignment="center"):
+                st.image(
+                    "https://i.ibb.co/844D9Lrt/mascot-student.png",
+                    width=128,
+                    alt="Student mascot",
+                )
+            st.caption(
+                "Check your attendance and enrolled classes.",
+                text_alignment="center",
+            )
+            st.space("stretch")
+            if st.button("Student Login", width="stretch", type="primary"):
+                st.session_state["login_type"] = "student"
+                st.rerun()

@@ -19,7 +19,7 @@ def main():
 
     st.set_page_config(
         page_title="SnapClass Attendance",
-        page_icon=":bar_chart:",
+        page_icon=":material/face:",
         layout="wide",
         initial_sidebar_state="expanded",
     )
