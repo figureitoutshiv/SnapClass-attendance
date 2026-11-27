@@ -1,7 +1,7 @@
 import streamlit as st
 from src.screens.database.db import create_subject
 
-@st.dialog("Create New Subject", width="stretch")
+@st.dialog("Create New Subject", width="large")
 
 def create_subject_dialog(teacher_id):
     teacher_data = st.session_state.get("teacher_data")

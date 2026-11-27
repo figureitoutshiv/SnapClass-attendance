@@ -2,7 +2,7 @@ import streamlit as st
 from PIL import Image
 from src.screens.database.db import create_subject
 
-@st.dialog("Capture or Upload Photo", width="stretch")
+@st.dialog("Capture or Upload Photo", width="large")
 
 def add_photos_dialog():
     st.write('Add classroom photos to scan for attendance.')
