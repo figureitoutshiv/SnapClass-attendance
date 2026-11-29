@@ -79,6 +79,7 @@ def student_screen():
         st.title("Student Login", text_alignment="center")
     else:
         st.title("Student Registration", text_alignment="center")
+        st.text("Note - Your Picture is stored nowhere, So don't worry!")
 
     # Create two equal columns side-by-side
     col_left, col_right = st.columns(2, gap="large")
