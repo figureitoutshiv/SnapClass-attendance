@@ -279,7 +279,7 @@ def student_dashboard():
         def unenroll_btn(subject_id=sid):
             if st.button(
                 "Unenroll from this course",
-                type='tertiary',
+                type='secondary',
                 width='stretch',
                 key=f"unenroll_{subject_id}",
             ):
