@@ -41,7 +41,7 @@ def student_screen():
     if auth_mode is None:
         dashboard_navigation()
         st.title("Student Portal", text_alignment="center")
-        st.caption("Choose an option to continue.", text_alignment="center")
+        st.caption("Note - Your Picture is stored nowhere, So don't worry!", text_alignment="center")
         _, login_col, register_col, _ = st.columns([1, 2, 2, 1], gap="large")
         with login_col:
             with st.container(border=True, height="stretch"):
