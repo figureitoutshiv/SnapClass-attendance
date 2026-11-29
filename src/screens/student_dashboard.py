@@ -77,6 +77,7 @@ def student_screen():
 
     if auth_mode == "login":
         st.title("Student Login", text_alignment="center")
+        st.text("Note - Your Picture is stored nowhere, So don't worry!")
     else:
         st.title("Student Registration", text_alignment="center")
         st.text("Note - Your Picture is stored nowhere, So don't worry!")
