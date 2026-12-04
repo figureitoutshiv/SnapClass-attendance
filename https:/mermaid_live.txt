@@ -1,0 +1,110 @@
+graph TD
+    classDef user     fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+    classDef frontend fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+    classDef ai       fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+    classDef backend  fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000
+    classDef db       fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+
+    subgraph USERS["Users"]
+        Teacher((Teacher))
+        Student((Student))
+    end
+
+    subgraph FRONTEND["Frontend"]
+        App["app.py<br/>main"]
+        Home["home_dashboard.py<br/>home_dashboard"]
+        StudentDash["student_dashboard.py<br/>student_screen, student_dashboard,<br/>_recognise ⚡"]
+        TeacherDash["teacher_dashboard.py<br/>teacher_dashboard, teacher_logged_in_view,<br/>teacher_tab_*, teacher_screen_*, register_teacher"]
+        BaseLayout["base_layout.py<br/>load_fonts, style_base_layout,<br/>style_background_*"]
+        Header["header.py<br/>header_home, header_dashboard"]
+        Navigation["navigation.py<br/>dashboard_navigation"]
+        SubjectCard["subject_card.py<br/>subject_card"]
+        subgraph Dialogs["Dialogs"]
+            AutoEnroll["auto_enroll_dialog.py<br/>auto_enroll_dialog 💬"]
+            AddPhoto["dialog_add_photo.py<br/>add_photos_dialog 💬"]
+            AttendanceResults["dialog_attendance_results.py<br/>attendance_result_dialog 💬,<br/>show_attendance_result"]
+            CreateSubject["dialog_create_subject.py<br/>create_subject_dialog 💬"]
+            Enroll["dialog_enroll.py<br/>enroll_dialog 💬"]
+            ShareSubject["dialog_share_subject.py<br/>share_subject_dialog 💬"]
+            VoiceAttendance["dialog_voice_attendance.py<br/>voice_attendance_dialog 💬"]
+        end
+    end
+
+    subgraph AI["AI / ML pipeline"]
+        FacePipeline["face_pipeline.py<br/>load_dlib_models ⚡,<br/>get_trained_model ⚡,<br/>get_face_encodings, train_classifier,<br/>predict_attendance"]
+        VoicePipeline["voice_pipeline.py<br/>load_voice_encoder ⚡,<br/>get_voice_embedding, identify_speaker,<br/>process_bulk_audio"]
+    end
+
+    subgraph BACKEND["Backend"]
+        Config["config.py<br/>_get_setting, supabase"]
+        Database["db.py<br/>get_admin_supabase, student/teacher,<br/>subject, enrollment, attendance functions"]
+    end
+
+    subgraph EXTERNAL["External services"]
+        Supabase[("Supabase<br/>tables: teachers, students, subjects,<br/>subject_student, attendance_logs<br/>storage: no buckets confirmed")]
+    end
+
+    Teacher -.->|"⚠️ clicks Teacher Login"| Home
+    Student -.->|"⚠️ clicks Student Login"| Home
+
+    App -->|"home_dashboard() when login_type is None"| Home
+    App -->|"login_type == 'teacher'"| TeacherDash
+    App -->|"login_type == 'student'"| StudentDash
+    Home -.->|"⚠️ session_state['login_type']"| App
+    Navigation -.->|"⚠️ session_state['login_type']"| App
+
+    App -->|"style_base_layout()"| BaseLayout
+    App -->|"auto_enroll_dialog(join_code)" when join-code exists| AutoEnroll
+    ShareSubject -.->|"⚠️ URL contains ?join-code=subject_code"| App
+
+    Home -->|"header_home()"| Header
+    Home -->|"load_fonts, style_base_layout,<br/>style_background_home"| BaseLayout
+    StudentDash -->|"dashboard_navigation()"| Navigation
+    TeacherDash -->|"dashboard_navigation()"| Navigation
+    TeacherDash -->|"load_fonts, style_base_layout,<br/>style_background_dashboard"| BaseLayout
+    StudentDash -->|"subject_card()"| SubjectCard
+    TeacherDash -->|"subject_card()"| SubjectCard
+
+    TeacherDash -->|"add_photos_dialog()"| AddPhoto
+    TeacherDash -->|"attendance_result_dialog()"| AttendanceResults
+    TeacherDash -->|"create_subject_dialog()"| CreateSubject
+    TeacherDash -->|"share_subject_dialog()"| ShareSubject
+    TeacherDash -->|"voice_attendance_dialog()"| VoiceAttendance
+    StudentDash -->|"enroll_dialog()"| Enroll
+
+    StudentDash -->|"predict_attendance() via _recognise()"| FacePipeline
+    StudentDash -->|"get_face_encodings(), train_classifier()<br/>after create_student()"| FacePipeline
+    TeacherDash -->|"predict_attendance()"| FacePipeline
+    StudentDash -->|"get_voice_embedding()"| VoicePipeline
+    VoiceAttendance -->|"process_bulk_audio()"| VoicePipeline
+
+    StudentDash -->|"get_all_students, create_student,<br/>get_students_subjects, get_students_attendance,<br/>unenroll_student_to_subject"| Database
+    TeacherDash -->|"teacher_login, check_teacher_exists,<br/>create_teacher, get_teacher_subjects,<br/>get_subject_students, get_attendence_for_teacher"| Database
+    AutoEnroll -->|"get_subject_by_code, get_students_subjects,<br/>enroll_student_to_subject"| Database
+    Enroll -->|"get_subject_by_code,<br/>enroll_student_to_subject"| Database
+    CreateSubject -->|"create_subject()"| Database
+    AttendanceResults -->|"create_attendance() via<br/>show_attendance_result()"| Database
+    VoiceAttendance -->|"get_subject_students()"| Database
+
+    FacePipeline -->|"get_all_students, get_students_signature"| Database
+
+    StudentDash -.->|"⚠️ session_state['student_data']"| AutoEnroll
+    StudentDash -.->|"⚠️ session_state['student_data']"| Database
+    TeacherDash -.->|"⚠️ session_state['teacher_data']"| Database
+    TeacherDash -.->|"⚠️ session_state['teacher_data']"| CreateSubject
+    TeacherDash -.->|"⚠️ session_state['teacher_data']"| VoiceAttendance
+    TeacherDash -.->|"⚠️ session_state['attendance_image']"| AddPhoto
+    TeacherDash -.->|"⚠️ session_state['attendance_image']"| AttendanceResults
+    AutoEnroll -.->|"⚠️ session_state['_flash']"| StudentDash
+    VoiceAttendance -.->|"⚠️ session_state['voice_attendance_results']"| AttendanceResults
+
+    Config -->|"create_client(SUPABASE_URL, SUPABASE_KEY)<br/>anon client"| Supabase
+    Database -->|"anon: check_teacher_exists, create_teacher,<br/>teacher_login, get_all_students,<br/>get_students_signature, create_student,<br/>get_attendence_for_teacher"| Supabase
+    Database -->|"service-role: create_subject,<br/>get_subject_by_code, get_teacher_subjects,<br/>get_subject_students, enrollment functions,<br/>get_students_subjects, get_students_attendance,<br/>create_attendance"| Supabase
+
+    class Teacher,Student user
+    class App,Home,StudentDash,TeacherDash,BaseLayout,Header,Navigation,SubjectCard,AutoEnroll,AddPhoto,AttendanceResults,CreateSubject,Enroll,ShareSubject,VoiceAttendance frontend
+    class FacePipeline,VoicePipeline ai
+    class Config,Database backend
+    class Supabase db
+    
