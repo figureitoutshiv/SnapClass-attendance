@@ -61,7 +61,7 @@ def student_screen():
                 st.subheader("Register")
                 st.caption("Set up your student account with a face capture.")
                 st.space("stretch")
-                if st.button("Register", type="secondary", width="stretch"):
+                if st.button("Register", type="primary", width="stretch"):
                     st.session_state["student_auth_mode"] = "register"
                     st.rerun()
         return
