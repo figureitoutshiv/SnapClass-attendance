@@ -4,6 +4,7 @@ import numpy as np
 import io
 import time
 from .components.dialog_enroll import enroll_dialog
+from src.screens.components.header import page_heading, wordmark
 from src.screens.components.navigation import dashboard_navigation
 from src.screens.components.subject_card import subject_card
 import src.screens.pipeline.face_pipeline
@@ -22,7 +23,7 @@ def _recognise(image_bytes: bytes):
     return src.screens.pipeline.face_pipeline.predict_attendance(np.array(image))
 
 
-def _flash(msg: str, icon: str = "✅"):
+def _flash(msg: str, icon: str = ":material/check_circle:"):
     st.session_state["_flash"] = (msg, icon)
 
 
@@ -40,54 +41,48 @@ def student_screen():
     auth_mode = st.session_state.get("student_auth_mode")
     if auth_mode is None:
         dashboard_navigation()
-        st.title("Student Portal", text_alignment="center")
-        st.caption("Note - Your Picture is stored nowhere, So don't worry!", text_alignment="center")
-        _, login_col, register_col, _ = st.columns([1, 2, 2, 1], gap="large")
-        with login_col:
-            with st.container(border=True, height="stretch"):
-                st.subheader("Log in", text_alignment="center")
-                st.caption("Use your face to securely access your classes.")
+        with st.container(key="student_auth_panel"):
+            page_heading("Student portal", "Access your classes", "Sign in or create an account using facial recognition.")
+            login_col, register_col = st.columns(2, gap="medium")
+            with login_col, st.container(border=True, height="stretch"):
+                st.subheader("Log in")
+                st.caption("View your subjects and attendance records.")
                 st.space("stretch")
-                if st.button(
-                    "Student Login",
-                    type="primary",
-                    width="stretch",
-                ):
+                if st.button("Student Login", type="primary", width="stretch"):
                     st.session_state["student_auth_mode"] = "login"
                     st.rerun()
-        with register_col:
-            with st.container(border=True, height="stretch"):
-                st.subheader("Register", text_alignment="center")
-                st.caption("Register your face to get started.")
+            with register_col, st.container(border=True, height="stretch"):
+                st.subheader("Register")
+                st.caption("Set up your student account with a face capture.")
                 st.space("stretch")
-                if st.button(
-                    "Register",
-                    type="primary",
-                    width="stretch",
-                ):
+                if st.button("Register", type="secondary", width="stretch"):
                     st.session_state["student_auth_mode"] = "register"
                     st.rerun()
         return
 
-    with st.container(horizontal_alignment="right"):
-        back_clicked = st.button("Back", icon=":material/arrow_back:")
+    with st.container(
+        key="dashboard_nav",
+        horizontal=True,
+        horizontal_alignment="distribute",
+        vertical_alignment="center",
+    ):
+        wordmark()
+        back_clicked = st.button("Back", icon=":material/arrow_back:", type="tertiary")
     if back_clicked:
         st.session_state.pop("student_auth_mode", None)
         st.rerun()
 
     if auth_mode == "login":
-        st.title("Student Login", text_alignment="center")
-        st.text("Note - Your Picture is stored nowhere, So don't worry!")
+        page_heading("Student portal", "Verify your identity", "Capture a photo to sign in.")
     else:
-        st.title("Student Registration", text_alignment="center")
-        st.text("Note - Your Picture is stored nowhere, So don't worry!")
+        page_heading("Student portal", "Create your student account", "Capture your face to begin registration.")
 
-    # Create two equal columns side-by-side
-    col_left, col_right = st.columns(2, gap="large")
+    col_left, col_right = st.columns(2, gap="medium")
 
-    # --- LEFT COLUMN: Camera ---
     with col_left:
-        with st.container(border=True):
+        with st.container(border=True, key="student_biometric_camera"):
+            st.subheader("Face capture")
+            st.caption("Face the camera in good light. Keep other people out of the frame.")
             photo_source = st.camera_input(
                 "Position your face in the center",
                 key=f"student_camera_{auth_mode}",
@@ -99,12 +94,19 @@ def student_screen():
         try:
             image_array = np.array(Image.open(photo_source).convert("RGB"))
         except Exception:
-            st.error("Could not read the captured image. Please retake it.")
+            st.error("Could not read the captured image. Please retake it.", icon=":material/error:")
 
-    # --- LOGIN LOGIC ---
-        # --- LOGIN LOGIC ---
+    if image_array is None:
+        with col_right, st.container(border=True, key="student_biometric_details"):
+            if auth_mode == "login":
+                st.subheader("Verification status")
+                st.info("Waiting for a face capture.", icon=":material/face:")
+            else:
+                st.subheader("Student information")
+                st.caption("After taking a photo, enter your name and optionally record your voice.")
+
     if image_array is not None and auth_mode == "login":
-        with col_right: 
+        with col_right:
             with st.status("Verifying your identity...", expanded=True) as status:
                 st.write("Scanning facial features...")
                 time.sleep(0.5) # Small pause so the user sees the first step
@@ -113,10 +115,10 @@ def student_screen():
 
                 if num_faces == 0:
                     status.update(label="No face detected", state="error")
-                    st.error("No face detected. Please try again.")
+                    st.error("No face detected. Please try again.", icon=":material/error:")
                 elif num_faces > 1:
                     status.update(label="Multiple faces detected", state="error")
-                    st.error("Multiple faces detected. Please ensure only your face is visible.")
+                    st.error("Multiple faces detected. Please ensure only your face is visible.", icon=":material/error:")
                 elif detected:
                     st.write("Matching with database...")
                     time.sleep(0.5) # Small pause before showing success
@@ -128,11 +130,11 @@ def student_screen():
                     )
                     if student is None:
                         status.update(label="Verification failed", state="error")
-                        st.error("That face is recognised but has no student record.")
+                        st.error("That face is recognised but has no student record.", icon=":material/error:")
                     else:
                         # 1. Show success
                         status.update(label="Login successful! Redirecting...", state="complete")
-                        st.success(f"Welcome back, {student.get('name', 'Student')}!")
+                        st.success(f"Welcome back, {student.get('name', 'Student')}!", icon=":material/check_circle:")
                         
                         # 2. Save state
                         st.session_state.is_logged_in = True
@@ -145,7 +147,7 @@ def student_screen():
                         st.rerun()
                 else:
                     status.update(label="Face not recognized", state="error")
-                    st.error("Face not recognized. Please try again or choose Register.")
+                    st.error("Face not recognized. Please try again or choose Register.", icon=":material/error:")
         return # Stop here if in login mode
 
     # --- REGISTRATION LOGIC ---
@@ -154,18 +156,15 @@ def student_screen():
 
     # --- RIGHT COLUMN: Registration Form ---
     with col_right:
-        with st.container(border=True):
-            st.subheader("Complete your registration")
+        with st.container(border=True, key="student_biometric_details"):
+            st.subheader("Student information")
 
             # Using st.form prevents the camera from resetting when you type your name
-            with st.form("registration_form"):
+            with st.form("registration_form", border=False):
                 new_name = st.text_input("Enter your Name")
 
-                st.subheader("Optional: voice registration")
-                st.info(
-                    "Voice registration is optional. You can skip this step if you "
-                    "prefer not to register your voice."
-                )
+                st.subheader("Voice registration")
+                st.caption("Record your voice if you want to be included in voice attendance.")
 
                 audio_data = None
                 try:
@@ -173,14 +172,14 @@ def student_screen():
                 except Exception:
                     st.warning(
                         "Audio input is not supported in this environment. "
-                        "Please skip voice registration."
+                        "Please skip voice registration.", icon=":material/warning:"
                     )
 
-                submit_btn = st.form_submit_button("Create Account", type="primary", use_container_width=True)
+                submit_btn = st.form_submit_button("Create Account", type="primary", width="stretch")
 
                 if submit_btn:
                     if not new_name or not new_name.strip():
-                        st.error("Please enter a valid name and try again.")
+                        st.error("Please enter a valid name and try again.", icon=":material/error:")
                         st.stop() # Use st.stop() inside a form
 
                     with st.spinner("Creating your account..."):
@@ -188,7 +187,7 @@ def student_screen():
                         if not encodings:
                             st.error(
                                 "Couldn't extract a face encoding from that photo. "
-                                "Please retake it and try again."
+                                "Please retake it and try again.", icon=":material/error:"
                             )
                             st.stop()
 
@@ -199,7 +198,7 @@ def student_screen():
                             except Exception:
                                 st.warning(
                                     "Voice could not be processed — "
-                                    "continuing with face-only registration."
+                                    "continuing with face-only registration.", icon=":material/warning:"
                                 )
 
                         response_data = create_student(
@@ -209,7 +208,7 @@ def student_screen():
                         )
 
                         if not response_data:
-                            st.error("Registration failed. Please try again.")
+                            st.error("Registration failed. Please try again.", icon=":material/error:")
                             st.stop()
 
                         src.screens.pipeline.face_pipeline.train_classifier()
@@ -228,24 +227,18 @@ def student_dashboard():
     student_id = student_data['student_id']
     student_name = student_data.get("name", "Student")
 
-    st.title("Student Dashboard", text_alignment="center")
-
-    c1, c2 = st.columns([3, 1], vertical_alignment="center")
-    with c1:
-        st.subheader(f"Welcome, {student_name}")
-    with c2:
-        if st.button("Logout", type="secondary", key="loginbackbtn"):
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        page_heading("Student workspace", f"Welcome, {student_name}")
+        if st.button("Logout", icon=":material/logout:", type="tertiary", key="loginbackbtn"):
             st.session_state["is_logged_in"] = False
             st.session_state.pop("student_data", None)
             st.session_state.pop("user_id", None)
             st.session_state.pop("student_auth_mode", None)
             st.rerun()
 
-    c1, c2 = st.columns(2)
-    with c1:
-        st.subheader("Your Enrolled Subjects")
-    with c2:
-        if st.button('Enroll in Subject', type='primary', width='stretch'):
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        st.header("Enrolled subjects")
+        if st.button('Enroll in Subject', type='primary', icon=":material/add:"):
             enroll_dialog()
 
     with st.spinner('Loading your enrolled subjects...'):
@@ -266,7 +259,7 @@ def student_dashboard():
             stats_map[sid]['attended'] += 1
 
     if not subjects:
-        st.info("You are not enrolled in any subjects yet.")
+        st.info("You are not enrolled in any subjects yet.", icon=":material/info:")
         return
 
     cols = st.columns(2)
@@ -292,8 +285,9 @@ def student_dashboard():
                 code=sub['subject_code'],
                 section=sub['section'],
                 stats=[
-                    ('📅', 'Total', stats['total']),
-                    ('✅', 'Attended', stats['attended']),
+                    (':material/calendar_today:', 'Total classes', stats['total']),
+                    (':material/check_circle:', 'Attended classes', stats['attended']),
                 ],
                 footer_callback=unenroll_btn,
+                key=f"subject_card_{i}",
             )

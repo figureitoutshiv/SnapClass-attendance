@@ -6,7 +6,6 @@ import time
 @st.dialog("Enroll in Subject")
 
 def enroll_dialog():
-    st.subheader("Join a class")
     st.caption("Enter the subject code provided by your teacher.")
     join_code = st.text_input(
         "Subject code",
@@ -24,14 +23,13 @@ def enroll_dialog():
                     subject['subject_id'],
                 )
                 if not enrolled:
-                    st.warning('You are already enrolled in this program')
+                    st.warning('You are already enrolled in this subject.', icon=":material/warning:")
                 else:
-                    st.success('Successfully enrolled!')
+                    st.success('Successfully enrolled!', icon=":material/check_circle:")
                     time.sleep(1)
                     st.rerun()
             else:
-                st.warning('No subject found with that code.')
+                st.warning('No subject found with that code.', icon=":material/warning:")
 
         else:
-            st.warning('Please enter a subject code')
-    
+            st.warning('Please enter a subject code.', icon=":material/warning:")

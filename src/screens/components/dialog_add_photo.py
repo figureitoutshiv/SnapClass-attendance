@@ -21,7 +21,7 @@ def add_photos_dialog():
             cam_photo = st.camera_input("Take a photo")
             if cam_photo:
                 st.session_state.attendance_image.append(Image.open(cam_photo))
-                st.toast("Photo added successfully!")
+                st.toast("Photo added successfully!", icon=":material/check_circle:")
                 st.rerun()
 
     if st.session_state.photos_tab == 'upload':
@@ -36,7 +36,7 @@ def add_photos_dialog():
                 for uploaded_file in uploaded_files:
                     st.session_state.attendance_image.append(Image.open(uploaded_file))
 
-                st.toast(f"{len(uploaded_files)} photo(s) added successfully!")
+                st.toast(f"{len(uploaded_files)} photo(s) added successfully!", icon=":material/check_circle:")
                 st.rerun()
 
             if st.button("Done", type="primary", width="stretch"):

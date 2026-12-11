@@ -2,11 +2,11 @@ import streamlit as st
 from src.screens.database.db import create_subject
 
 
-@st.dialog("Create New Subject", width="large")
+@st.dialog("Create New Subject")
 def create_subject_dialog(teacher_id):
     teacher_data = st.session_state.get("teacher_data")
     if not teacher_data or teacher_data.get("teacher_id") != teacher_id:
-        st.error("You must be logged in as this teacher to create a subject.")
+        st.error("You must be logged in as this teacher to create a subject.", icon=":material/error:")
         return
 
     st.caption("Enter the details for the new subject.")
@@ -36,9 +36,9 @@ def create_subject_dialog(teacher_id):
         if sub_id and sub_name and sub_section:
             try:
                 create_subject(teacher_id, sub_id, sub_name, sub_section)
-                st.toast(f"Subject '{sub_name}' created successfully!")
+                st.toast(f"Subject '{sub_name}' created successfully!", icon=":material/check_circle:")
                 st.rerun()
             except Exception as e:
-                st.error(f"Error creating subject: {e}")
+                st.error(f"Error creating subject: {e}", icon=":material/error:")
         else:
-            st.warning("Please fill in all fields.")
+            st.warning("Please fill in all fields.", icon=":material/warning:")

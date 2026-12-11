@@ -18,7 +18,7 @@ from src.screens.ui.base_layout import style_base_layout
 def main():
 
     st.set_page_config(
-        page_title="SnapAttendance",
+        page_title="SnapClass",
         page_icon=":material/face:",
         layout="wide",
         initial_sidebar_state="expanded",

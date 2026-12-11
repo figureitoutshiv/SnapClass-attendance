@@ -1,23 +1,50 @@
+[server]
+enableStaticServing = true
+
 [theme]
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
-baseRadius = "0.75rem"
+base = "dark"
+backgroundColor = "#050505"
+secondaryBackgroundColor = "#121212"
+textColor = "#FFFFFF"
+primaryColor = "#E4E4E7"
+borderColor = "#303030"
+linkColor = "#E4E4E7"
+codeBackgroundColor = "#1B1B1B"
+codeTextColor = "#E4E4E7"
+dataframeBorderColor = "#303030"
+dataframeHeaderBackgroundColor = "#1B1B1B"
+dataframeHeaderTextColor = "#E4E4E7"
+redColor = "#E4E4E7"
+redBackgroundColor = "#1B1B1B"
+redTextColor = "#FFFFFF"
+orangeColor = "#A1A1AA"
+orangeBackgroundColor = "#1B1B1B"
+orangeTextColor = "#E4E4E7"
+yellowColor = "#A1A1AA"
+yellowBackgroundColor = "#1B1B1B"
+yellowTextColor = "#E4E4E7"
+greenColor = "#E4E4E7"
+greenBackgroundColor = "#121212"
+greenTextColor = "#FFFFFF"
+blueColor = "#E4E4E7"
+blueBackgroundColor = "#121212"
+blueTextColor = "#E4E4E7"
+font = "Inter"
+codeFont = "Consolas, 'JetBrains Mono', monospace"
+baseFontSize = 15
+headingFontSizes = ["2.375rem", "1.5rem", "1.125rem"]
+headingFontWeights = [600, 600, 600]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 600
+baseRadius = "0.875rem"
 buttonRadius = "0.75rem"
 showWidgetBorder = true
-linkUnderline = false
-paddingTop = "1.5rem"
-paddingBottom = "2rem"
+linkUnderline = true
+paddingTop = "1rem"
+paddingBottom = "3rem"
 
-[theme.light]
-primaryColor = "#4F46E5"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F5FB"
-textColor = "#16182B"
-borderColor = "#E3E5F0"
-
-[theme.dark]
-primaryColor = "#6366F1"
-backgroundColor = "#0B1220"
-secondaryBackgroundColor = "#131A2E"
-textColor = "#E7E9F2"
-borderColor = "#262E45"
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/inter-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"

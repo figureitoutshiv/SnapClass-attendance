@@ -1,0 +1,511 @@
+:root {
+    --background: #050505;
+    --surface: #121212;
+    --surface-elevated: #1B1B1B;
+    --border: #303030;
+    --divider: #292929;
+    --text-primary: #FFFFFF;
+    --text-secondary: #E4E4E7;
+    --text-body: #A1A1AA;
+    --text-muted: #77777F;
+    --button-primary: #FFFFFF;
+    --button-primary-text: #050505;
+    --button-secondary: #1B1B1B;
+    --snap-mono: Consolas, "JetBrains Mono", monospace;
+}
+
+[data-testid="stHeader"] {
+    background: var(--background);
+}
+
+.stMainBlockContainer {
+    max-width: 74rem;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+[data-testid="stCaptionContainer"] {
+    opacity: 1;
+}
+
+[data-testid="stCaptionContainer"] p {
+    color: var(--text-body);
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+
+[data-testid="stMarkdownContainer"] h1,
+.snap-page-heading h1 {
+    letter-spacing: -0.038em;
+}
+
+.st-key-home_masthead,
+.st-key-dashboard_nav {
+    min-height: 3.25rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--divider);
+}
+
+.snap-wordmark {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 0.62rem;
+    padding-block: 0.52rem 0.9rem;
+    color: var(--text-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.st-key-dashboard_nav .snap-wordmark {
+    padding-block: 0.5rem;
+}
+
+.snap-wordmark-mark {
+    display: grid;
+    width: 1.35rem;
+    height: 1.35rem;
+    place-items: center;
+    border: 1.5px solid currentColor;
+    border-radius: 0.36rem;
+    background: var(--surface);
+}
+
+.snap-wordmark-mark::before {
+    width: 0.46rem;
+    height: 0.46rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    content: "";
+}
+
+.snap-hero {
+    position: relative;
+    display: grid;
+    min-height: 24.2rem;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at 90% 0%, var(--surface-elevated), transparent 55%),
+                var(--surface);
+}
+
+.snap-hero-copy {
+    z-index: 1;
+    width: min(100%, 36rem);
+    padding: clamp(1.5rem, 5vw, 4.25rem);
+}
+
+.snap-hero-tag,
+.snap-eyebrow {
+    color: var(--text-secondary);
+    font: 600 0.74rem / 1.35 var(--snap-mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.snap-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.35rem;
+    padding: 0.43rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-elevated);
+}
+
+.snap-hero-tag span {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--text-primary);
+}
+
+.snap-hero h1 {
+    margin: 0;
+    padding: 0;
+    color: var(--text-primary);
+    font-size: clamp(3.2rem, 5.75vw, 64px);
+    font-weight: 700;
+    letter-spacing: -0.066em;
+    line-height: 0.99;
+}
+
+.snap-hero-description {
+    max-width: 25rem;
+    margin: 1.3rem 0 0;
+    color: var(--text-body);
+    font-size: 1.03rem;
+    line-height: 1.65;
+}
+
+.snap-hero-art {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(63%, 650px);
+    height: 100%;
+    object-fit: cover;
+}
+
+.st-key-portal_grid [data-testid="stHorizontalBlock"] {
+    gap: 1rem;
+}
+
+:is(.st-key-teacher_login_card, .st-key-student_login_card) [data-testid="stVerticalBlock"],
+:is(.st-key-teacher_login_card, .st-key-student_login_card)[data-testid="stVerticalBlock"] {
+    gap: 0.55rem;
+}
+
+:is(.st-key-teacher_login_card, .st-key-student_login_card) {
+    min-height: 13.7rem;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: linear-gradient(140deg, var(--surface-elevated), var(--surface) 67%);
+    transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+:is(.st-key-teacher_login_card, .st-key-student_login_card):hover,
+:is(.st-key-teacher_login_card, .st-key-student_login_card):focus-within {
+    border-color: var(--text-muted);
+}
+
+:is(.st-key-teacher_login_card, .st-key-student_login_card) [data-testid="stMarkdown"] [data-testid="stMarkdownContainer"] > p {
+    display: grid;
+    width: 2.55rem;
+    height: 2.55rem;
+    margin: 0 0 0.2rem;
+    place-content: center;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+}
+
+:is(.st-key-teacher_login_card, .st-key-student_login_card) h3 {
+    padding-block: 0.05rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+}
+
+.snap-page-heading {
+    padding-block: 0.75rem 0.35rem;
+}
+
+.snap-eyebrow {
+    margin: 0 0 0.55rem;
+    color: var(--text-body);
+}
+
+.snap-page-heading h1 {
+    margin: 0;
+    padding: 0;
+    color: var(--text-primary);
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+}
+
+.snap-heading-detail {
+    margin: 0.62rem 0 0;
+    color: var(--text-body);
+    line-height: 1.6;
+}
+
+.st-key-teacher_auth_panel {
+    max-width: 29rem;
+    margin: 1.5rem auto 0;
+    padding: clamp(1.2rem, 4vw, 1.8rem);
+    background: var(--surface);
+}
+
+.st-key-student_auth_panel {
+    max-width: 53rem;
+    margin: 1rem auto 0;
+}
+
+.st-key-student_biometric_camera,
+.st-key-student_biometric_details,
+[class*="st-key-subject_card_"] {
+    background: var(--surface);
+}
+
+.st-key-teacher_auth_panel [data-baseweb="input"],
+.st-key-teacher_auth_panel [data-baseweb="base-input"] {
+    background: var(--surface-elevated);
+}
+
+.st-key-attendance_preview {
+    background: var(--surface);
+    padding: 1.2rem;
+}
+
+.st-key-attendance_preview [data-testid="stImage"] img {
+    border-radius: 0.75rem;
+}
+
+.snap-attendance-empty {
+    display: grid;
+    min-height: 9.75rem;
+    align-content: center;
+    padding: 1rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.75rem;
+    background: var(--background);
+    text-align: center;
+}
+
+.snap-attendance-empty p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+.snap-attendance-empty p + p {
+    margin-top: 0.35rem;
+    color: var(--text-body);
+}
+
+.st-key-student_biometric_camera [data-testid="stCameraInput"] div:has(> video) {
+    position: relative;
+}
+
+.st-key-student_biometric_camera [data-testid="stCameraInput"] div:has(> video)::after {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 36%;
+    height: 64%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgb(255 255 255 / 74%);
+    border-radius: 43%;
+    box-shadow: 0 0 0 1px rgb(5 5 5 / 58%);
+    content: "";
+    pointer-events: none;
+}
+
+[data-testid="stCameraInput"] video {
+    border-radius: 0.75rem;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    border: 1px dashed var(--border);
+    background: var(--surface-elevated);
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--text-muted);
+}
+
+[data-testid="stAudioInput"] audio {
+    color-scheme: dark;
+}
+
+[data-testid="stAudioInput"] button:not(:disabled) svg,
+[data-testid="stAudioInput"] button:not(:disabled) [data-testid="stIconMaterial"] {
+    color: var(--text-secondary);
+}
+
+[data-testid="stDataFrame"] {
+    overflow: hidden;
+    border-radius: 0.75rem;
+}
+
+[data-testid="stMetric"] {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--divider);
+    border-radius: 0.75rem;
+    background: var(--background);
+}
+
+[data-testid="stMetricLabel"] p {
+    color: var(--text-body);
+    font: 500 0.77rem / 1.35 var(--snap-mono);
+}
+
+[data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.045em;
+}
+
+.snap-subject-code {
+    font-family: var(--snap-mono);
+}
+
+.snap-subject-details {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stDialog"] [role="dialog"] {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 60%);
+}
+
+[data-testid="stDialog"] [role="dialog"] h2 {
+    letter-spacing: -0.03em;
+}
+
+[data-testid="stAlertContainer"] {
+    border: 1px solid var(--border);
+}
+
+[data-testid="stStatusWidget"] summary {
+    background: var(--surface);
+}
+
+[data-testid="stTabs"] [role="tablist"] {
+    gap: clamp(0.45rem, 2vw, 1.5rem);
+    border-bottom: 1px solid var(--divider);
+}
+
+[data-testid="stTabs"] [role="tab"] {
+    min-height: 2.85rem;
+    color: var(--text-body);
+    font-weight: 500;
+}
+
+[data-testid="stTabs"] [role="tab"]:hover,
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+    color: var(--text-primary);
+}
+
+button[data-testid^="stBaseButton-"] {
+    min-height: 2.55rem;
+    font-weight: 600;
+    transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+button[data-testid^="stBaseButton-primary"]:not(:disabled) {
+    border-color: var(--button-primary);
+    background: var(--button-primary);
+    color: var(--button-primary-text);
+}
+
+button[data-testid^="stBaseButton-primary"]:hover:not(:disabled) {
+    border-color: var(--text-secondary);
+    background: var(--text-secondary);
+    color: var(--button-primary-text);
+}
+
+button[data-testid^="stBaseButton-primary"]:active:not(:disabled) {
+    border-color: var(--text-body);
+    background: var(--text-body);
+    color: var(--button-primary-text);
+}
+
+button[data-testid^="stBaseButton-secondary"]:not(:disabled) {
+    border-color: var(--border);
+    background: var(--button-secondary);
+    color: var(--text-primary);
+}
+
+button[data-testid^="stBaseButton-secondary"]:hover:not(:disabled),
+button[data-testid^="stBaseButton-secondary"]:active:not(:disabled) {
+    border-color: var(--text-muted);
+    background: var(--divider);
+    color: var(--text-primary);
+}
+
+button[data-testid^="stBaseButton-"]:disabled {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+}
+
+:where(.stMain, [data-testid="stDialog"]) :is(button, a, input, [role="tab"], [role="combobox"]):focus-visible {
+    outline: 2px solid var(--text-secondary);
+    outline-offset: 2px;
+}
+
+[data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+    border-color: var(--text-body);
+}
+
+@media (max-width: 800px) {
+    .snap-hero {
+        min-height: 21.5rem;
+    }
+
+    .snap-hero-art {
+        right: -5%;
+        width: 67%;
+        opacity: 0.8;
+    }
+}
+
+@media (max-width: 640px) {
+    .stMainBlockContainer {
+        padding-inline: 1rem;
+    }
+
+    .snap-hero {
+        min-height: 0;
+    }
+
+    .snap-hero-copy {
+        padding: 1.6rem 1.3rem 0;
+    }
+
+    .snap-hero h1 {
+        font-size: clamp(2.7rem, 10vw, 3.6rem);
+    }
+
+    .snap-hero-description {
+        margin-top: 1rem;
+    }
+
+    .snap-hero-art {
+        position: relative;
+        right: auto;
+        width: 100%;
+        height: 12.5rem;
+        opacity: 1;
+    }
+
+    .st-key-portal_grid [data-testid="stHorizontalBlock"] {
+        flex-direction: column;
+    }
+
+    .st-key-portal_grid [data-testid="stColumn"] {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    :is(.st-key-teacher_login_card, .st-key-student_login_card) {
+        min-height: 12.3rem;
+        padding: 1.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button[data-testid^="stBaseButton-"],
+    :is(.st-key-teacher_login_card, .st-key-student_login_card) {
+        transition: none;
+    }
+}
+
+@media (min-width: 360px) and (max-width: 640px) {
+    [class*="st-key-subject_card_"] [data-testid="stHorizontalBlock"] {
+        gap: 0.6rem;
+        flex-wrap: nowrap;
+    }
+
+    [class*="st-key-subject_card_"] [data-testid="stColumn"] {
+        width: auto;
+        min-width: 0;
+        flex: 1 1 0;
+    }
+
+    [class*="st-key-subject_card_"] [data-testid="stMetric"] {
+        padding-inline: 0.55rem;
+    }
+}

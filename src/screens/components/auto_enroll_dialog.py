@@ -12,7 +12,7 @@ def auto_enroll_dialog(join_code):
     subject = get_subject_by_code(join_code)
 
     if not subject:
-        st.warning("No subject found with that code.")
+        st.warning("No subject found with that code.", icon=":material/warning:")
         if st.button("Close", type="primary", width="stretch"):
             st.query_params.clear()
             st.rerun()
@@ -23,7 +23,7 @@ def auto_enroll_dialog(join_code):
         row["subject_id"] for row in get_students_subjects(student_id)
     }
     if subject_id in enrolled_subject_ids:
-        st.warning("You are already enrolled in this program.")
+        st.warning("You are already enrolled in this subject.", icon=":material/warning:")
         if st.button("Close", type="primary", width="stretch"):
             st.query_params.clear()
             st.rerun()
@@ -43,7 +43,7 @@ def auto_enroll_dialog(join_code):
     with col2:
         if st.button("Yes, Enroll me now", type="primary", width="stretch"):
             if enroll_student_to_subject(student_id, subject_id):
-                st.session_state["_flash"] = ("Successfully enrolled!", "✅")
+                st.session_state["_flash"] = ("Successfully enrolled!", ":material/check_circle:")
                 st.query_params.clear()
                 st.rerun()
-            st.warning("You are already enrolled in this program.")
+            st.warning("You are already enrolled in this subject.", icon=":material/warning:")

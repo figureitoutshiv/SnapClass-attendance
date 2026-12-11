@@ -16,21 +16,20 @@ def share_subject_dialog(subject_name, subject_code):
     out = io.BytesIO()
     qr.save(out, kind='png', scale=10, border=1)
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns([3, 2], gap="small")
 
     with col1:
         with st.container(border=True):
-            st.subheader("Share link")
+            st.subheader("Join link")
             st.code(join_url, language="text")
+            st.caption("Subject code")
             st.code(subject_code, language="text")
-            st.caption("Share this link or subject code with your students.")
 
     with col2:
         with st.container(border=True):
             st.subheader("Scan to join")
             st.image(
                 out.getvalue(),
-                caption="QR code for joining the class",
                 alt=f"QR code for {subject_name}",
                 width="stretch",
             )

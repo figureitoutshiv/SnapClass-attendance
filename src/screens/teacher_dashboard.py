@@ -13,6 +13,7 @@ from src.screens.components.dialog_share_subject import share_subject_dialog
 from src.screens.components.subject_card import subject_card
 from src.screens.components.dialog_add_photo import add_photos_dialog
 from src.screens.components.dialog_voice_attendance import voice_attendance_dialog
+from src.screens.components.header import page_heading
 from src.screens.database.db import (
     check_teacher_exists,
     create_teacher,
@@ -22,17 +23,9 @@ from src.screens.database.db import (
     get_attendence_for_teacher,
 )
 from src.screens.components.navigation import dashboard_navigation
-from src.screens.ui.base_layout import (
-    load_fonts,
-    style_base_layout,
-    style_background_dashboard,
-)
 from src.screens.database.config import supabase
 
 def teacher_dashboard():
-    load_fonts()
-    style_base_layout()
-    style_background_dashboard()
     dashboard_navigation()
 
     st.session_state.setdefault("teacher_login_type", "login")
@@ -41,10 +34,7 @@ def teacher_dashboard():
         teacher_logged_in_view()
         return
 
-    st.title("Teacher Dashboard", text_alignment="center")
-
-    _, form_column, _ = st.columns([1, 2, 1])
-    with form_column.container(border=True):
+    with st.container(border=True, key="teacher_auth_panel"):
         if st.session_state["teacher_login_type"] == "login":
             teacher_screen_login()
         else:
@@ -55,16 +45,13 @@ def teacher_dashboard():
 def teacher_logged_in_view():
     teacher_data = st.session_state["teacher_data"]
 
-    head1, head2 = st.columns([4, 1], vertical_alignment="center")
-
-    with head1:
-        st.header(f"Welcome, {teacher_data['name']}")
-
-    with head2:
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        page_heading("Teacher workspace", f"Welcome, {teacher_data['name']}")
         if st.button(
             "Logout",
             icon=":material/logout:",
-            key="teacher_logout"
+            key="teacher_logout",
+            type="tertiary",
         ):
             st.session_state.pop("teacher_data", None)
             st.session_state.pop("current_teacher_tab", None)
@@ -108,9 +95,10 @@ def teacher_tab_take_attendance():
         st.session_state.attendance_image = []
 
     subjects = get_teacher_subjects(teacher_id)
+    st.header("Take attendance")
 
     if not subjects:
-        st.warning("No subjects found. Create a new subject to get started.")
+        st.warning("No subjects found. Create a new subject to get started.", icon=":material/warning:")
         return
 
     subject_options = {f"{s['name']} ({s['subject_code']})": s['subject_id'] for s in subjects}
@@ -122,15 +110,15 @@ def teacher_tab_take_attendance():
             'Select Subject', options=list(subject_options.keys()), key="selected_subject"
         )
     with col2:
-        if st.button('Add Photos', type="primary", width="stretch"):
+        if st.button('Add Photos', type="secondary", width="stretch", icon=":material/add_a_photo:"):
             add_photos_dialog()
 
     selected_subject_id = subject_options[selected_subject_label]
 
     photos = st.session_state.attendance_image
-    with st.container(border=True):
+    with st.container(border=True, key="attendance_preview"):
         if photos:
-            st.subheader(f"Photos added ({len(photos)})")
+            st.subheader(f"Classroom photos ({len(photos)})")
             photo_columns = st.columns(3)
             for index, photo in enumerate(photos):
                 with photo_columns[index % len(photo_columns)]:
@@ -141,7 +129,12 @@ def teacher_tab_take_attendance():
                         width="stretch",
                     )
         else:
-            st.info("Add classroom photos to analyze attendance.")
+            st.subheader("Classroom photos")
+            st.html(
+                '<div class="snap-attendance-empty">'
+                '<p>No photos added</p><p>Take a photo or upload classroom images to run face analysis.</p>'
+                '</div>'
+            )
 
     has_photos = bool(st.session_state.attendance_image)
     c1, c2, c3 = st.columns(3)
@@ -152,8 +145,14 @@ def teacher_tab_take_attendance():
             st.rerun()
 
     with c2:
-        if st.button('Run Face Analysis', width='stretch', type='primary', disabled=not has_photos):
-            with st.spinner('Deep Learning Analysis in Progress...'):
+        if st.button(
+            "Run Face Analysis",
+            width="stretch",
+            type="primary",
+            disabled=not has_photos,
+            icon=":material/face_retouching_natural:",
+        ):
+            with st.spinner('Analyzing classroom photos…'):
                 all_detected_ids = {}
 
                 for index, photo in enumerate(st.session_state.attendance_image):
@@ -173,7 +172,7 @@ def teacher_tab_take_attendance():
                 )
 
                 if not enrolled_students:
-                    st.warning("No students enrolled in this subject.")
+                    st.warning("No students enrolled in this subject.", icon=":material/warning:")
                 else:
                     results, attendance_to_log = [], []
                     current_timestamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
@@ -198,7 +197,7 @@ def teacher_tab_take_attendance():
 
                     attendance_result_dialog(pd.DataFrame(results), attendance_to_log)
     with c3:
-        if st.button('Use Voice Attendance'):
+        if st.button('Use Voice Attendance', width="stretch", icon=":material/mic:"):
             voice_attendance_dialog(selected_subject_id)
 
 
@@ -209,13 +208,11 @@ def teacher_tab_take_attendance():
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data["teacher_id"]
 
-    col1, col2 = st.columns([4, 3], vertical_alignment="center")
-    with col1:
-        st.subheader("Your subjects")
-    with col2:
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        st.header("Your subjects")
         if st.button(
             "Create New Subject",
-            width="stretch",
+            type="primary",
             key="create_new_subject",
             icon=":material/add:",
         ):
@@ -249,19 +246,20 @@ def teacher_tab_manage_subjects():
                     section=sub['section'],
                     stats=stats,
                     footer_callback=share_btn,
+                    key=f"subject_card_{index}",
                 )
     else:
-        st.info("No subjects found. Create a new subject to get started.")
+        st.info("No subjects found. Create a new subject to get started.", icon=":material/info:")
 
 
 def teacher_tab_attendance_records():
-    st.write("Records tab Selected.")
+    st.header("Attendance records")
 
     teacher_id = st.session_state.teacher_data["teacher_id"]
     records = get_attendence_for_teacher(teacher_id)
 
     if not records:
-        st.info("No attendance records found.")
+        st.info("No attendance records found.", icon=":material/info:")
         return
 
     data = []
@@ -305,12 +303,12 @@ def teacher_tab_attendance_records():
         [['Time', 'Subject', 'Subject Code', 'Attendance stats']]
     )
 
-    st.dataframe(display_df, hide_index=True, width="stretch")
+    st.dataframe(display_df, hide_index=True, width="stretch", row_height=40, alt="Class attendance records")
 
 
 
 def teacher_screen_login():
-    st.subheader("Welcome back", text_alignment="center")
+    page_heading("Teacher portal", "Welcome back", "Sign in to take attendance and manage your subjects.")
     with st.form("teacher_login_form", border=False):
         teacher_username = st.text_input(
             "Username", placeholder="Enter your username", key="login_username"
@@ -331,17 +329,17 @@ def teacher_screen_login():
 
     if login_submitted:
         if not teacher_username or not teacher_password:
-            st.warning("Please enter your username and password.")
+            st.warning("Please enter your username and password.", icon=":material/warning:")
         else:
             teacher_data = teacher_login(teacher_username, teacher_password)
             if teacher_data:
                 teacher_data.pop("password", None)
                 st.session_state["teacher_data"] = teacher_data
-                st.toast("Welcome back!", icon="✅")
+                st.toast("Welcome back!", icon=":material/check_circle:")
                 time.sleep(1)
                 st.rerun()
             else:
-                st.error("Invalid username or password.")
+                st.error("Invalid username or password.", icon=":material/error:")
 
     if st.button(
         "Register Instead",
@@ -371,7 +369,7 @@ def register_teacher(username, name, email, password, confirm):
 
 
 def teacher_screen_register():
-    st.subheader("Create a teacher account", text_alignment="center")
+    page_heading("Teacher portal", "Create an account")
     with st.form("teacher_register_form", border=False):
         teacher_username = st.text_input(
             "Username",
@@ -418,12 +416,12 @@ def teacher_screen_register():
         )
 
         if success:
-            st.toast(message, icon="✅")
+            st.toast(message, icon=":material/check_circle:")
             time.sleep(1)
             st.session_state["teacher_login_type"] = "login"
             st.rerun()
         else:
-            st.error(message)
+            st.error(message, icon=":material/error:")
 
     if st.button(
         "Login Instead",

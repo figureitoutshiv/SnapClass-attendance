@@ -1,0 +1,72 @@
+<svg viewBox="0 0 630 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="snap-hero-light" cx=".67" cy=".47" r=".53">
+        <stop stop-color="#1B1B1B"/>
+        <stop offset="1" stop-color="#050505" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="snap-wave-ink" x1="0" y1="0" x2="1" y2=".2">
+        <stop stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset=".49" stop-color="#FFFFFF" stop-opacity=".17"/>
+        <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".46"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity=".08"/>
+      </linearGradient>
+      <linearGradient id="snap-scan-ink" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#FFFFFF" stop-opacity=".94"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity=".20"/>
+      </linearGradient>
+      <linearGradient id="snap-scan-sweep">
+        <stop stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset=".49" stop-color="#FFFFFF" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#snap-hero-light)" d="M0 0h630v400H0z"/>
+    <g stroke="url(#snap-wave-ink)" stroke-width="1.2">
+        <path d="M-40 284 C122 309, 179 173, 296 151 S491 253, 690 64"/>
+        <path d="M-40 299 C122 324, 179 182.9, 296 161.2 S491 259.9, 690 75.85"/>
+        <path d="M-40 314 C122 339, 179 192.8, 296 171.4 S491 266.8, 690 87.7"/>
+        <path d="M-40 329 C122 354, 179 202.7, 296 181.6 S491 273.7, 690 99.55000000000001"/>
+        <path d="M-40 344 C122 369, 179 212.6, 296 191.8 S491 280.6, 690 111.4"/>
+        <path d="M-40 359 C122 384, 179 222.5, 296 202 S491 287.5, 690 123.25"/>
+        <path d="M-40 374 C122 399, 179 232.4, 296 212.2 S491 294.4, 690 135.10000000000002"/>
+        <path d="M-40 389 C122 414, 179 242.3, 296 222.4 S491 301.3, 690 146.95"/>
+        <path d="M-40 404 C122 429, 179 252.2, 296 232.60000000000002 S491 308.2, 690 158.8"/>
+        <path d="M-40 419 C122 444, 179 262.1, 296 242.8 S491 315.1, 690 170.65"/>
+        <path d="M-40 434 C122 459, 179 272, 296 253 S491 322, 690 182.5"/>
+        <path d="M-40 449 C122 474, 179 281.9, 296 263.2 S491 328.9, 690 194.35"/>
+        <path d="M-40 464 C122 489, 179 291.8, 296 273.4 S491 335.8, 690 206.20000000000002"/>
+        <path d="M-40 479 C122 504, 179 301.70000000000005, 296 283.6 S491 342.7, 690 218.05"/>
+        <path d="M-40 494 C122 519, 179 311.6, 296 293.8 S491 349.6, 690 229.9"/>
+        <path d="M-40 509 C122 534, 179 321.5, 296 304 S491 356.5, 690 241.75"/>
+        <path d="M-40 524 C122 549, 179 331.4, 296 314.20000000000005 S491 363.4, 690 253.60000000000002"/>
+        <path d="M-40 539 C122 564, 179 341.3, 296 324.4 S491 370.3, 690 265.45000000000005"/>
+        <path d="M-40 554 C122 579, 179 351.20000000000005, 296 334.6 S491 377.2, 690 277.3"/>
+        <path d="M-40 569 C122 594, 179 361.1, 296 344.8 S491 384.1, 690 289.15"/>
+        <path d="M-40 584 C122 609, 179 371, 296 355 S491 391, 690 301"/>
+        <path d="M-40 599 C122 624, 179 380.9, 296 365.20000000000005 S491 397.9, 690 312.85"/>
+        <path d="M-40 614 C122 639, 179 390.8, 296 375.4 S491 404.8, 690 324.7"/>
+        <path d="M-40 629 C122 654, 179 400.70000000000005, 296 385.6 S491 411.70000000000005, 690 336.55"/>
+    </g>
+    <g transform="translate(397 198)">
+      <circle r="137" fill="#050505" fill-opacity=".86" stroke="#A1A1AA" stroke-opacity=".27"/>
+      <circle r="121" stroke="#A1A1AA" stroke-opacity=".21" stroke-dasharray="1 5"/>
+      <circle r="106" stroke="#A1A1AA" stroke-opacity=".18"/>
+      <path d="M-81-62v-13a6 6 0 0 1 6-6h13m124 0h13a6 6 0 0 1 6 6v13m0 124v13a6 6 0 0 1-6 6H62m-124 0h-13a6 6 0 0 1-6-6V62"
+            stroke="#E4E4E7" stroke-opacity=".87" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M0-142v10m0 264v10m-142-142h10m264 0h10" stroke="#E4E4E7" stroke-opacity=".62"/>
+      <path d="M-68 0H68M0-76V74M-59-33H59M-59 34H59" stroke="#E4E4E7" stroke-opacity=".14" stroke-dasharray="2 5"/>
+      <g stroke="url(#snap-scan-ink)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0-63c-27 0-44 18-46 45l1 25c2 18 10 32 21 44 8 8 16 12 24 12s16-4 24-12C35 39 43 25 45 7l1-25C44-45 27-63 0-63Z" stroke-width="1.4"/>
+        <path d="M-45-13c-10-6-12 6-7 18l9 11m88-29c10-6 12 6 7 18l-9 11M-38-16c9-8 19-8 29-3m18 0c10-5 20-5 29 3M-34-7c7 5 13 5 20 0m28 0c7 5 13 5 20 0M-3-10l-6 29 9 4 9-4m-26 18c12-7 22-7 34 0m-27 7c7 3 13 3 20 0"/>
+        <path d="M0-63-23-40-38-16l-7 23 21 44L0 63l24-12L45 7l-7-23-15-24L0-63ZM-46-18l23-22h46l23 22M-23-40l14 21L-3-10m26-30L9-19 3-10M-38-16l24 9L-9 19l-15 32m62-67L14-7 9 19l15 32m-69-44 28 30L0 63l17-26L45 7"
+              stroke-opacity=".33"/>
+      </g>
+      <path d="M-100 13h200" stroke="url(#snap-scan-sweep)" stroke-width="1.2"/>
+      <g fill="#E4E4E7">
+        <circle cx="-23" cy="-40" r="1.7"/><circle cx="23" cy="-40" r="1.7"/>
+        <circle cx="-38" cy="-16" r="1.5"/><circle cx="38" cy="-16" r="1.5"/>
+        <circle cx="-24" cy="51" r="1.5"/><circle cx="24" cy="51" r="1.5"/>
+        <circle cy="63" r="1.7"/><circle cx="81" cy="13" r="2"/>
+      </g>
+    </g>
+  </svg>

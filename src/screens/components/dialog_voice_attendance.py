@@ -19,9 +19,9 @@ def voice_attendance_dialog(selected_subject_id):
         type="primary",
         icon=":material/graphic_eq:",
     ):
-        with st.spinner('Processing Audio data'):
+        with st.spinner('Analyzing classroom audio…'):
             if audio_data is None:
-                st.warning("Record audio before analyzing attendance.")
+                st.warning("Record audio before analyzing attendance.", icon=":material/warning:")
                 return
 
             teacher_id = st.session_state.teacher_data["teacher_id"]
@@ -30,7 +30,7 @@ def voice_attendance_dialog(selected_subject_id):
             )
 
             if not enrolled_students:
-                st.warning('No students enrolled in this course')
+                st.warning('No students enrolled in this subject.', icon=":material/warning:")
                 return
             canditate_dict = {
                 student['student_id']: student['voice_embedding']
@@ -39,7 +39,7 @@ def voice_attendance_dialog(selected_subject_id):
             }
 
             if not canditate_dict:
-                st.error("No enrolled student registered.")
+                st.error("No enrolled students have registered their voice.", icon=":material/error:")
                 return
 
             audio_bytes = audio_data.read()
@@ -71,5 +71,6 @@ def voice_attendance_dialog(selected_subject_id):
 
     if st.session_state.get('voice_attendance_results'):
         st.divider()
+        st.header("Attendance results")
         df_results, logs = st.session_state.voice_attendance_results
         show_attendance_result(df_results, logs)
