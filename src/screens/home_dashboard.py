@@ -23,6 +23,6 @@ def home_dashboard():
             st.subheader("Student Portal")
             st.caption("Join your classes and see how many sessions you’ve attended.")
             st.space("stretch")
-            if st.button("Student Login", width="stretch", type="secondary"):
+            if st.button("Student Login", width="stretch", type="primary"):
                 st.session_state["login_type"] = "student"
                 st.rerun()

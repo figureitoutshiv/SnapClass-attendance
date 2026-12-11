@@ -11,6 +11,11 @@
     --button-primary: #FFFFFF;
     --button-primary-text: #050505;
     --button-secondary: #1B1B1B;
+    --success-background: #15271E;
+    --success-border: #315E46;
+    --success-text: #A6EBC2;
+    --error-border: #69363D;
+    --error-text: #FFB4BA;
     --snap-mono: Consolas, "JetBrains Mono", monospace;
 }
 
@@ -224,6 +229,14 @@
     background: var(--surface);
 }
 
+.st-key-teacher_auth_panel .snap-page-heading {
+    padding-block: 0.2rem 0.5rem;
+}
+
+.st-key-teacher_auth_panel .snap-heading-detail {
+    margin-top: 0.45rem;
+}
+
 .st-key-student_auth_panel {
     max-width: 53rem;
     margin: 1rem auto 0;
@@ -240,13 +253,43 @@
     background: var(--surface-elevated);
 }
 
+.st-key-teacher_auth_panel [data-testid="stWidgetLabel"] p {
+    font-size: 0.9rem;
+}
+
+.st-key-teacher_auth_panel input:is(:autofill, :-webkit-autofill) {
+    box-shadow: inset 0 0 0 1000px var(--surface-elevated);
+    -webkit-text-fill-color: var(--text-primary);
+    caret-color: var(--text-primary);
+}
+
+.st-key-teacher_auth_panel [data-testid="stForm"] button[data-testid^="stBaseButton-primary"] {
+    min-height: 2.95rem;
+}
+
+.st-key-teacher_login_error [data-testid="stAlertContainer"] {
+    padding-block: 0.65rem;
+}
+
 .st-key-attendance_preview {
     background: var(--surface);
     padding: 1.2rem;
 }
 
 .st-key-attendance_preview [data-testid="stImage"] img {
+    width: 100%;
+    max-height: 20rem;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    border: 1px solid var(--divider);
     border-radius: 0.75rem;
+    background: var(--background);
+}
+
+.snap-preview-count {
+    margin: 0 0 0.25rem;
+    color: var(--text-body);
+    font: 500 0.8rem / 1.35 var(--snap-mono);
 }
 
 .snap-attendance-empty {
@@ -270,6 +313,54 @@
     color: var(--text-body);
 }
 
+.snap-camera-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    font: 500 0.8rem / 1.3 var(--snap-mono);
+}
+
+.snap-camera-status::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    content: "";
+}
+
+.snap-camera-status[data-state="complete"] {
+    border-color: var(--success-border);
+    color: var(--success-text);
+}
+
+.snap-camera-status[data-state="retry"] {
+    border-color: var(--error-border);
+    color: var(--error-text);
+}
+
+.snap-camera-ready {
+    display: none;
+}
+
+.st-key-student_biometric_camera:has([data-testid="stCameraInput"] video):has([data-testid="stCameraInput"] button:enabled) .snap-camera-waiting {
+    display: none;
+}
+
+.st-key-student_biometric_camera:has([data-testid="stCameraInput"] video):has([data-testid="stCameraInput"] button:enabled) .snap-camera-ready {
+    display: inline;
+}
+
+.snap-camera-status:is([data-state="checking"], [data-state="complete"])::before,
+.st-key-student_biometric_camera:has([data-testid="stCameraInput"] video):has([data-testid="stCameraInput"] button:enabled) .snap-camera-status:not([data-state])::before {
+    background: currentColor;
+}
+
 .st-key-student_biometric_camera [data-testid="stCameraInput"] div:has(> video) {
     position: relative;
 }
@@ -289,6 +380,21 @@
 
 [data-testid="stCameraInput"] video {
     border-radius: 0.75rem;
+}
+
+.st-key-student_biometric_camera [data-testid="stCameraInput"] img {
+    border-radius: 0.75rem;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition: outline-color 150ms ease;
+}
+
+.st-key-student_biometric_camera:has(.snap-camera-status:is([data-state="checking"], [data-state="complete"])) [data-testid="stCameraInput"] img {
+    outline-color: var(--text-secondary);
+}
+
+.st-key-student_biometric_camera:has(.snap-camera-status[data-state="retry"]) [data-testid="stCameraInput"] img {
+    outline-color: var(--error-text);
 }
 
 [data-testid="stFileUploaderDropzone"] {
@@ -312,6 +418,37 @@
 [data-testid="stDataFrame"] {
     overflow: hidden;
     border-radius: 0.75rem;
+}
+
+[data-testid="stHtml"] .snap-results-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.45rem, 2vw, 0.8rem);
+    margin: 0;
+    padding: 0;
+}
+
+.snap-results-summary > div {
+    min-width: 0;
+    padding: 0.6rem clamp(0.5rem, 2vw, 0.85rem);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--background);
+}
+
+.snap-results-summary dt {
+    color: var(--text-body);
+    font: 500 0.78rem / 1.35 var(--snap-mono);
+}
+
+.snap-results-summary dd {
+    margin: 0.15rem 0 0;
+    color: var(--text-primary);
+    font-size: clamp(1.35rem, 4vw, 1.85rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
 }
 
 [data-testid="stMetric"] {
@@ -342,6 +479,28 @@
     overflow-wrap: anywhere;
 }
 
+[class*="st-key-subject_card_"] [data-testid="stProgress"] p {
+    color: var(--text-body);
+}
+
+[class*="st-key-subject_card_"] [data-testid="stProgress"] strong {
+    margin-inline-end: 0.2rem;
+    color: var(--text-primary);
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+}
+
+[class*="st-key-subject_card_"] [data-testid="stProgressBarTrack"] {
+    border-radius: 999px;
+    background: var(--border);
+}
+
+[class*="st-key-subject_card_"] [data-testid="stProgressBarTrack"] > div {
+    border-radius: inherit;
+}
+
 [data-testid="stDialog"] [role="dialog"] {
     border: 1px solid var(--border);
     border-radius: 1rem;
@@ -355,6 +514,25 @@
 
 [data-testid="stAlertContainer"] {
     border: 1px solid var(--border);
+}
+
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
+    border-color: var(--success-border);
+}
+
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {
+    border-color: var(--error-border);
+}
+
+/* Toasts acknowledge completed actions. */
+[data-testid="stToast"] {
+    border: 1px solid var(--success-border);
+    background: var(--success-background);
+    color: var(--success-text);
+}
+
+[data-testid="stToastText"] p {
+    color: inherit;
 }
 
 [data-testid="stStatusWidget"] summary {
@@ -484,10 +662,22 @@ button[data-testid^="stBaseButton-"]:disabled {
         min-height: 12.3rem;
         padding: 1.15rem;
     }
+
+    .st-key-attendance_review_actions [data-testid="stHorizontalBlock"] {
+        gap: 0.6rem;
+        flex-wrap: nowrap;
+    }
+
+    .st-key-attendance_review_actions [data-testid="stColumn"] {
+        width: auto;
+        min-width: 0;
+        flex: 1 1 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     button[data-testid^="stBaseButton-"],
+    .st-key-student_biometric_camera [data-testid="stCameraInput"] img,
     :is(.st-key-teacher_login_card, .st-key-student_login_card) {
         transition: none;
     }

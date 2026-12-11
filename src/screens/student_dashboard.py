@@ -3,6 +3,7 @@ from PIL import Image
 import numpy as np
 import io
 import time
+from html import escape
 from .components.dialog_enroll import enroll_dialog
 from src.screens.components.header import page_heading, wordmark
 from src.screens.components.navigation import dashboard_navigation
@@ -31,6 +32,11 @@ def _render_flash():
     flash = st.session_state.pop("_flash", None)
     if flash:
         st.toast(flash[0], icon=flash[1])
+
+
+def _show_camera_status(slot, message, state):
+    slot.html(f'<p class="snap-camera-status" data-state="{escape(state)}" role="status">{escape(message)}</p>')
+
 
 def student_screen():
     if "student_data" in st.session_state:
@@ -83,6 +89,7 @@ def student_screen():
         with st.container(border=True, key="student_biometric_camera"):
             st.subheader("Face capture")
             st.caption("Face the camera in good light. Keep other people out of the frame.")
+            camera_status = st.empty()
             photo_source = st.camera_input(
                 "Position your face in the center",
                 key=f"student_camera_{auth_mode}",
@@ -90,10 +97,18 @@ def student_screen():
 
     image_array = None
 
-    if photo_source is not None:
+    if photo_source is None:
+        camera_status.html(
+            '<p class="snap-camera-status" role="status">'
+            '<span class="snap-camera-waiting">Waiting for camera access</span>'
+            '<span class="snap-camera-ready">Camera ready</span>'
+            '</p>'
+        )
+    else:
         try:
             image_array = np.array(Image.open(photo_source).convert("RGB"))
         except Exception:
+            _show_camera_status(camera_status, "Retake photo", "retry")
             st.error("Could not read the captured image. Please retake it.", icon=":material/error:")
 
     if image_array is None:
@@ -106,6 +121,8 @@ def student_screen():
                 st.caption("After taking a photo, enter your name and optionally record your voice.")
 
     if image_array is not None and auth_mode == "login":
+        _show_camera_status(camera_status, "Verifying identity", "checking")
+        failed_status = "Retake photo"
         with col_right:
             with st.status("Verifying your identity...", expanded=True) as status:
                 st.write("Scanning facial features...")
@@ -114,10 +131,10 @@ def student_screen():
                 detected, _all_ids, num_faces = _recognise(photo_source.getvalue())
 
                 if num_faces == 0:
-                    status.update(label="No face detected", state="error")
+                    status.update(label=":red[No face detected]", state="error")
                     st.error("No face detected. Please try again.", icon=":material/error:")
                 elif num_faces > 1:
-                    status.update(label="Multiple faces detected", state="error")
+                    status.update(label=":red[Multiple faces detected]", state="error")
                     st.error("Multiple faces detected. Please ensure only your face is visible.", icon=":material/error:")
                 elif detected:
                     st.write("Matching with database...")
@@ -129,11 +146,13 @@ def student_screen():
                         None,
                     )
                     if student is None:
-                        status.update(label="Verification failed", state="error")
+                        failed_status = "Verification failed"
+                        status.update(label=":red[Verification failed]", state="error")
                         st.error("That face is recognised but has no student record.", icon=":material/error:")
                     else:
                         # 1. Show success
-                        status.update(label="Login successful! Redirecting...", state="complete")
+                        _show_camera_status(camera_status, "Identity verified", "complete")
+                        status.update(label=":green[Login successful! Redirecting...]", state="complete")
                         st.success(f"Welcome back, {student.get('name', 'Student')}!", icon=":material/check_circle:")
                         
                         # 2. Save state
@@ -146,13 +165,16 @@ def student_screen():
                         time.sleep(1.0) 
                         st.rerun()
                 else:
-                    status.update(label="Face not recognized", state="error")
+                    status.update(label=":red[Face not recognized]", state="error")
                     st.error("Face not recognized. Please try again or choose Register.", icon=":material/error:")
+        _show_camera_status(camera_status, failed_status, "retry")
         return # Stop here if in login mode
 
     # --- REGISTRATION LOGIC ---
     if image_array is None or auth_mode != "register":
         return
+
+    _show_camera_status(camera_status, "Photo captured", "complete")
 
     # --- RIGHT COLUMN: Registration Form ---
     with col_right:
@@ -185,6 +207,7 @@ def student_screen():
                     with st.spinner("Creating your account..."):
                         encodings = src.screens.pipeline.face_pipeline.get_face_encodings(image_array)
                         if not encodings:
+                            _show_camera_status(camera_status, "Retake photo", "retry")
                             st.error(
                                 "Couldn't extract a face encoding from that photo. "
                                 "Please retake it and try again.", icon=":material/error:"
@@ -284,10 +307,7 @@ def student_dashboard():
                 name=sub['name'],
                 code=sub['subject_code'],
                 section=sub['section'],
-                stats=[
-                    (':material/calendar_today:', 'Total classes', stats['total']),
-                    (':material/check_circle:', 'Attended classes', stats['attended']),
-                ],
                 footer_callback=unenroll_btn,
                 key=f"subject_card_{i}",
+                attendance=(stats['attended'], stats['total']),
             )

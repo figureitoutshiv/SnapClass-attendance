@@ -103,23 +103,25 @@ def teacher_tab_take_attendance():
 
     subject_options = {f"{s['name']} ({s['subject_code']})": s['subject_id'] for s in subjects}
 
-    col1, col2 = st.columns([3, 1], vertical_alignment="bottom")
-
-    with col1:
-        selected_subject_label = st.selectbox(
-            'Select Subject', options=list(subject_options.keys()), key="selected_subject"
-        )
-    with col2:
-        if st.button('Add Photos', type="secondary", width="stretch", icon=":material/add_a_photo:"):
-            add_photos_dialog()
-
+    selected_subject_label = st.selectbox(
+        "Select Subject", options=list(subject_options), key="selected_subject"
+    )
     selected_subject_id = subject_options[selected_subject_label]
 
     photos = st.session_state.attendance_image
+    photo_count = len(photos)
     with st.container(border=True, key="attendance_preview"):
+        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+            with st.container(width="content", gap=None):
+                st.subheader("Classroom photos")
+                if photos:
+                    photo_label = "photo" if photo_count == 1 else "photos"
+                    st.html(f'<p class="snap-preview-count" role="status">{photo_count} {photo_label} ready</p>')
+            if st.button("Add Photos", icon=":material/add_a_photo:"):
+                add_photos_dialog()
+
         if photos:
-            st.subheader(f"Classroom photos ({len(photos)})")
-            photo_columns = st.columns(3)
+            photo_columns = st.columns(min(photo_count, 2), gap="small")
             for index, photo in enumerate(photos):
                 with photo_columns[index % len(photo_columns)]:
                     st.image(
@@ -129,22 +131,16 @@ def teacher_tab_take_attendance():
                         width="stretch",
                     )
         else:
-            st.subheader("Classroom photos")
             st.html(
                 '<div class="snap-attendance-empty">'
-                '<p>No photos added</p><p>Take a photo or upload classroom images to run face analysis.</p>'
+                '<p>No photos added</p><p>Capture or upload classroom photos to start face analysis.</p>'
                 '</div>'
             )
 
-    has_photos = bool(st.session_state.attendance_image)
-    c1, c2, c3 = st.columns(3)
+    has_photos = bool(photos)
+    face_col, voice_col, clear_col = st.columns([1.2, 1.05, 0.75], gap="small")
 
-    with c1:
-        if st.button('Clear all Photos', width="stretch", type="secondary", disabled=not has_photos):
-            st.session_state.attendance_image = []
-            st.rerun()
-
-    with c2:
+    with face_col:
         if st.button(
             "Run Face Analysis",
             width="stretch",
@@ -196,14 +192,15 @@ def teacher_tab_take_attendance():
                         })
 
                     attendance_result_dialog(pd.DataFrame(results), attendance_to_log)
-    with c3:
+    with voice_col:
         if st.button('Use Voice Attendance', width="stretch", icon=":material/mic:"):
             voice_attendance_dialog(selected_subject_id)
 
+    with clear_col:
+        if st.button("Clear all Photos", width="stretch", disabled=not has_photos):
+            st.session_state.attendance_image = []
+            st.rerun()
 
-#storing results
-
-                    
 
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data["teacher_id"]
@@ -339,12 +336,13 @@ def teacher_screen_login():
                 time.sleep(1)
                 st.rerun()
             else:
-                st.error("Invalid username or password.", icon=":material/error:")
+                with st.container(key="teacher_login_error"):
+                    st.error("Invalid username or password.", icon=":material/error:")
 
     if st.button(
-        "Register Instead",
-        icon=":material/person_add:",
+        "Create a teacher account",
         key="teacher_register_switch",
+        type="tertiary",
         width="stretch",
     ):
         st.session_state["teacher_login_type"] = "register"
